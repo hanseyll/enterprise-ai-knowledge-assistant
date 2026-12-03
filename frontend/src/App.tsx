@@ -1,8 +1,9 @@
-import { Navigate, Route, Routes } from "react-router-dom";
+import { Route, Routes } from "react-router-dom";
 import { useSession } from "./auth/session";
 import { Layout } from "./components/Layout";
 import { Ask } from "./pages/Ask";
 import { Documents } from "./pages/Documents";
+import { NotFound } from "./pages/NotFound";
 import { SearchLab } from "./pages/SearchLab";
 import { SignIn } from "./pages/SignIn";
 import { Usage } from "./pages/Usage";
@@ -35,7 +36,7 @@ export function App() {
         <Route path="/documents" element={<Documents />} />
         <Route path="/search" element={<SearchLab />} />
         <Route path="/usage" element={<Usage />} />
-        <Route path="*" element={<Navigate to="/" replace />} />
+        <Route path="*" element={<NotFound />} />
       </Routes>
     </Layout>
   );

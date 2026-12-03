@@ -57,18 +57,18 @@ export function Usage() {
         {error && <div className="notice notice-danger">{error}</div>}
 
         <div className="stats">
-          <div className="card stat"><span className="stat-label">Questions</span><span className="stat-value">{report ? formatNumber(report.total_queries) : "–"}</span></div>
-          <div className="card stat"><span className="stat-label">Estimated cost</span><span className="stat-value">{report ? formatCost(report.total_cost_usd) : "–"}</span></div>
-          <div className="card stat"><span className="stat-label">Tokens</span><span className="stat-value">{report ? formatNumber(tokens) : "–"}</span></div>
-          <div className="card stat"><span className="stat-label">Avg latency</span><span className="stat-value">{formatMs(avgLatency)}</span></div>
-          <div className="card stat"><span className="stat-label">Abstained</span><span className="stat-value">{report ? formatNumber(abstained) : "–"}</span></div>
+          <div className="stat"><span className="stat-label">Questions</span><span className="stat-value">{report ? formatNumber(report.total_queries) : "–"}</span></div>
+          <div className="stat"><span className="stat-label">Estimated cost</span><span className="stat-value">{report ? formatCost(report.total_cost_usd) : "–"}</span></div>
+          <div className="stat"><span className="stat-label">Tokens</span><span className="stat-value">{report ? formatNumber(tokens) : "–"}</span></div>
+          <div className="stat"><span className="stat-label">Avg latency</span><span className="stat-value">{formatMs(avgLatency)}</span></div>
+          <div className="stat"><span className="stat-label">Abstained</span><span className="stat-value">{report ? formatNumber(abstained) : "–"}</span></div>
         </div>
 
         <div className="card table-wrap">
           {report === null && !error ? (
             <div className="empty"><span className="spinner" /></div>
           ) : rows.length === 0 ? (
-            <div className="empty">No questions in this period yet. Ask something on the Ask page.</div>
+            <div className="empty"><strong>No questions in this period</strong><span>Answers you get on the Ask page are logged here with their tokens and cost.</span></div>
           ) : (
             <table>
               <thead>

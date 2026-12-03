@@ -70,11 +70,11 @@ function UploadPanel({ onUploaded }: { onUploaded: (d: DocumentOut) => void }) {
           aria-busy={busy}
         >
           {busy ? <span className="spinner" /> : <UploadIcon />}
-          <strong>{busy ? "Uploading…" : "Drop files or click to upload"}</strong>
+          <strong>{busy ? "Uploading…" : "Drop files here or choose files"}</strong>
           <span className="small">PDF, DOCX, TXT or Markdown · up to {info?.max_upload_mb ?? 20} MB</span>
           <input ref={input} type="file" accept={ACCEPT} multiple hidden onChange={(e) => void upload(e.target.files)} />
         </div>
-        <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+        <div className="upload-fields">
           {info?.uploads_private ? (
             <div className="notice small" role="note">
               <span>
@@ -104,7 +104,7 @@ function UploadPanel({ onUploaded }: { onUploaded: (d: DocumentOut) => void }) {
         </div>
       </div>
       {message && (
-        <div className={`notice ${message.kind === "error" ? "notice-danger" : ""} small`} style={{ marginTop: 12 }}>
+        <div className={`notice ${message.kind === "error" ? "notice-danger" : ""} small`} role="status" style={{ marginTop: 16 }}>
           {message.text}
         </div>
       )}
@@ -194,7 +194,7 @@ export function Documents() {
           {docs === null ? (
             <div className="empty"><span className="spinner" /></div>
           ) : docs.length === 0 ? (
-            <div className="empty">No documents visible yet.</div>
+            <div className="empty"><strong>No documents yet</strong><span>Nothing here is readable by {persona?.name ?? "this user"}. Upload a file or switch persona.</span></div>
           ) : (
             <table>
               <thead>
@@ -217,7 +217,7 @@ export function Documents() {
                     </td>
                     <td title={d.error ?? undefined}>
                       <StatusBadge status={d.status} />
-                      {d.status === "failed" && d.error && <div className="small" style={{ color: "var(--danger)", maxWidth: 220 }}>{d.error}</div>}
+                      {d.status === "failed" && d.error && <div className="doc-error">{d.error}</div>}
                     </td>
                     <td><VisibilityBadge doc={d} /></td>
                     <td className="num">{d.chunk_count}</td>
@@ -225,11 +225,11 @@ export function Documents() {
                     <td className="small muted">{formatDate(d.updated_at)}</td>
                     <td onClick={(e) => e.stopPropagation()}>
                       {canManage(d) && (
-                        <div className="row" style={{ flexWrap: "nowrap", gap: 4 }}>
-                          <button className="btn btn-ghost btn-sm" title="Re-ingest" disabled={busyId === d.id} onClick={() => void act(d, "reprocess")}>
+                        <div className="row" style={{ flexWrap: "nowrap", gap: 4, justifyContent: "flex-end" }}>
+                          <button className="btn btn-ghost btn-sm" title="Re-ingest" aria-label={`Re-ingest ${d.title}`} disabled={busyId === d.id} onClick={() => void act(d, "reprocess")}>
                             <RefreshIcon />
                           </button>
-                          <button className="btn btn-ghost btn-sm btn-danger" title="Delete" disabled={busyId === d.id} onClick={() => void act(d, "delete")}>
+                          <button className="btn btn-ghost btn-sm btn-danger" title="Delete" aria-label={`Delete ${d.title}`} disabled={busyId === d.id} onClick={() => void act(d, "delete")}>
                             <TrashIcon />
                           </button>
                         </div>

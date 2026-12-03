@@ -68,7 +68,7 @@ export function SignIn() {
                   <p>{p.description}</p>
                   <div className="row">
                     {p.roles.map((r) => (
-                      <span key={r} className="badge badge-accent">{r}</span>
+                      <span key={r} className="badge">{r}</span>
                     ))}
                     {p.groups.map((g) => (
                       <span key={g} className="badge"><LockIcon width={11} height={11} /> {g}</span>

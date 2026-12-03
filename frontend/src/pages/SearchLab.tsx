@@ -68,16 +68,16 @@ export function SearchLab() {
               {busy ? <span className="spinner" /> : <SearchIcon />} Compare
             </button>
           </div>
-          <div className="row small muted">
-            <label className="row" style={{ gap: 6 }}>
+          <div className="lab-controls">
+            <label>
               Top-k
-              <select className="select" style={{ width: "auto", padding: "3px 8px" }} value={topK} onChange={(e) => setTopK(Number(e.target.value))}>
+              <select className="select" value={topK} onChange={(e) => setTopK(Number(e.target.value))}>
                 {[3, 5, 10].map((k) => (
                   <option key={k} value={k}>{k}</option>
                 ))}
               </select>
             </label>
-            <label className="row" style={{ gap: 6 }}>
+            <label>
               Similarity threshold
               <input type="range" min={0} max={0.6} step={0.05} value={threshold} onChange={(e) => setThreshold(Number(e.target.value))} />
               <span className="mono">{threshold.toFixed(2)}</span>
@@ -93,16 +93,16 @@ export function SearchLab() {
             const max = Math.max(...hits.map((h) => score(h, mode)), 1e-9);
             return (
               <section key={mode} className="card lab-col">
-                <h3>
+                <h2>
                   {title}
                   {r?.response && <span className="badge mono">{formatMs(r.response.timings_ms.total)}</span>}
-                </h3>
-                <div className="small faint">{explain}</div>
+                </h2>
+                <p className="lab-explain">{explain}</p>
                 {r?.error && <div className="notice notice-danger small">{r.error}</div>}
                 {r?.response && hits.length === 0 && <div className="empty small">No results above the threshold.</div>}
                 {hits.map((h, i) => (
                   <div key={h.chunk_id} className={`hit${inAll(h.document_id) ? " relevant-doc" : ""}`} title={inAll(h.document_id) ? "Found by all three modes" : undefined}>
-                    <div className="row" style={{ justifyContent: "space-between", flexWrap: "nowrap" }}>
+                    <div className="hit-head">
                       <strong>{i + 1}. {h.document_title}</strong>
                       <span className="mono faint">{score(h, mode).toFixed(mode === "hybrid" ? 4 : 3)}</span>
                     </div>
@@ -111,7 +111,7 @@ export function SearchLab() {
                     <div className="hit-content">{h.content}</div>
                   </div>
                 ))}
-                {!r && <div className="empty small">Run a query to compare.</div>}
+                {!r && <div className="empty small">Results appear here after you compare.</div>}
               </section>
             );
           })}

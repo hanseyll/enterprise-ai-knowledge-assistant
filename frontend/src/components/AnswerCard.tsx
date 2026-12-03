@@ -86,6 +86,7 @@ export function AnswerCard({ response, onOpenSource }: {
 
       {response.citations.length > 0 && (
         <div className="sources">
+          <span className="sources-label">Sources</span>
           {response.citations.map((c) => (
             <button
               key={c.source_id}
@@ -103,8 +104,7 @@ export function AnswerCard({ response, onOpenSource }: {
                   <span
                     role="link"
                     tabIndex={0}
-                    className="small"
-                    style={{ color: "var(--accent-text)", fontWeight: 600, display: "inline-block", marginTop: 6 }}
+                    className="source-open"
                     onClick={(e) => {
                       e.stopPropagation();
                       onOpenSource(c);
@@ -116,7 +116,7 @@ export function AnswerCard({ response, onOpenSource }: {
                       }
                     }}
                   >
-                    Open in document →
+                    Open in document
                   </span>
                 )}
               </span>

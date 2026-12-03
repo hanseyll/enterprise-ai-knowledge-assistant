@@ -59,9 +59,9 @@ const ALICE: Persona = {
   groups: ["hr"],
 };
 
-function renderApp() {
+function renderApp(path = "/") {
   return render(
-    <MemoryRouter>
+    <MemoryRouter initialEntries={[path]}>
       <SessionProvider>
         <ConversationProvider>
           <App />
@@ -168,5 +168,21 @@ describe("App", () => {
     expect(note).toHaveTextContent("deleted after 24 hours");
     expect(note).toHaveTextContent("5 uploads per day");
     expect(screen.queryByLabelText("Who can read it")).toBeNull();
+  });
+
+  it("shows a not-found page for unknown paths", async () => {
+    sessionStorage.setItem(
+      "knowledge-assistant.session",
+      JSON.stringify({ token: TOKEN, personaId: "carol", expiresAt: Date.now() + 60_000 }),
+    );
+    mockApi({
+      "GET /v1/info": () => ({ body: INFO }),
+      "GET /v1/demo/personas": () => ({ body: [CAROL] }),
+      "GET /v1/me": () => ({ body: { user_id: "carol-1a2b", tenant_id: "acme", roles: ["viewer"], groups: ["sales"], can_upload: false } }),
+    });
+    renderApp("/nowhere");
+    expect(await screen.findByRole("heading", { name: "Page not found" })).toBeInTheDocument();
+    expect(screen.getByText("/nowhere")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Go to Ask" })).toHaveAttribute("href", "/");
   });
 });

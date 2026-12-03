@@ -10,9 +10,9 @@ import { useConversation, type Asker } from "../state/conversation";
 const SUGGESTIONS = [
   { q: "How many vacation days can I carry over to next year?", hint: "HR handbook" },
   { q: "What must I do if my laptop is stolen?", hint: "Security policy" },
-  { q: "How much does the Business plan cost per user per month?", hint: "Restricted: only the sales group can see it" },
+  { q: "How much does the Business plan cost per user per month?", hint: "Sales group only" },
   { q: "Who has to approve an expense above 5,000 USD?", hint: "Expense policy" },
-  { q: "What is the policy on bringing pets to the office?", hint: "Not in any document: the assistant should abstain" },
+  { q: "What is the policy on bringing pets to the office?", hint: "In no document, so it abstains" },
 ];
 
 export function Ask() {
@@ -61,7 +61,7 @@ export function Ask() {
             <div className="welcome">
               <div>
                 <h1>What do you want to know?</h1>
-                <p className="muted" style={{ margin: "6px 0 0" }}>
+                <p className="muted" style={{ marginTop: 8 }}>
                   Answers come only from documents <strong>{asker.name}</strong> is allowed to read, and every claim links
                   to its source.
                 </p>
@@ -76,18 +76,21 @@ export function Ask() {
                   </span>
                 </div>
               )}
-              <div className="suggestions">
-                {SUGGESTIONS.map((s) => (
-                  <button key={s.q} className="card suggestion" onClick={() => submit(s.q)} disabled={busy}>
-                    {s.q}
-                    <span>{s.hint}</span>
-                  </button>
-                ))}
+              <div>
+                <p className="suggestions-label" style={{ marginBottom: 8 }}>Questions that show how it behaves</p>
+                <div className="suggestions">
+                  {SUGGESTIONS.map((s) => (
+                    <button key={s.q} className="suggestion" onClick={() => submit(s.q)} disabled={busy}>
+                      {s.q}
+                      <span>{s.hint}</span>
+                    </button>
+                  ))}
+                </div>
               </div>
             </div>
           ) : (
             turns.map((t) => (
-              <div key={t.id} style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+              <div key={t.id} className="turn">
                 <div className="msg-q">
                   <div className="bubble-q">{t.question}</div>
                   <span className="asked-as">
@@ -137,7 +140,7 @@ export function Ask() {
             </div>
             <label>
               Top-k
-              <select className="select" style={{ width: "auto", padding: "3px 8px" }} value={topK} onChange={(e) => setTopK(Number(e.target.value))}>
+              <select className="select" value={topK} onChange={(e) => setTopK(Number(e.target.value))}>
                 {[3, 5, 8, 10].map((k) => (
                   <option key={k} value={k}>{k}</option>
                 ))}

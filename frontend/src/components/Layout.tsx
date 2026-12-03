@@ -72,9 +72,7 @@ function PersonaSwitcher() {
         <div className="menu" role="menu">
           {personas.length > 0 && (
             <>
-              <div className="small faint" style={{ padding: "6px 9px" }}>
-                Switch persona: each sees different documents
-              </div>
+              <div className="menu-label">Switch persona. Each one can read different documents.</div>
               {personas.map((p) => (
                 <button
                   key={p.id}
@@ -114,7 +112,7 @@ export function Layout({ children }: { children: ReactNode }) {
           <img src="/favicon.svg" alt="" />
           <div>
             Knowledge Assistant
-            <small>Grounded answers, cited</small>
+            <small>Answers with their sources</small>
           </div>
         </div>
         <nav className="nav" aria-label="Main">
@@ -127,10 +125,12 @@ export function Layout({ children }: { children: ReactNode }) {
         </nav>
         <div className="sidebar-foot">
           {info && (
-            <div>
-              <div>Chat: <span className="mono">{info.chat_model}</span></div>
-              <div>Embeddings: <span className="mono">{info.embedding_model}</span></div>
-            </div>
+            <dl>
+              <dt>Chat</dt>
+              <dd className="mono">{info.chat_model}</dd>
+              <dt>Embeddings</dt>
+              <dd className="mono">{info.embedding_model}</dd>
+            </dl>
           )}
           <div className="row">
             <a href="/docs" target="_blank" rel="noreferrer">API docs</a>
