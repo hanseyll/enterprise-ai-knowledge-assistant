@@ -99,7 +99,7 @@ class RetrievalService:
         with _timer(result, "embedding"):
             embedded = await self._embedder.embed_query(result.query)
         result.usage.append(embedded.usage)
-        metrics.record_tokens(embedded.usage, kind="embedding")
+        metrics.record_tokens(embedded.usage, kind="query_embedding")
         vector = embedded.vectors[0]
 
         candidate_k = max(self._candidate_k, top_k)

@@ -172,11 +172,14 @@ class RagService:
             timings["generation"] = round(gen_elapsed * 1000, 2)
             metrics.RAG_STAGE_LATENCY.labels("generation").observe(gen_elapsed)
             usage.append(result.usage)
+            metrics.record_tokens(result.usage, kind="generation")
             answer_text, citations, insufficient = self._verify(result.data, sources, flags)
 
+        # Tokens are recorded by the stage that spent them; cost is recorded once, here,
+        # for every model the request used (embedding, rewrite, rerank, generation).
         cost = self._costs.total(usage)
         for item in usage:
-            metrics.record_tokens(item, kind="query", cost_usd=self._costs.cost(item))
+            metrics.record_cost(item.model, self._costs.cost(item))
         total_ms = round((time.perf_counter() - started) * 1000, 2)
         timings["total"] = total_ms
         metrics.RAG_ANSWERS.labels("insufficient" if insufficient else "answered").inc()

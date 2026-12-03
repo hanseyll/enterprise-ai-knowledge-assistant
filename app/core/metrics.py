@@ -33,10 +33,14 @@ INGESTION_SECONDS = Histogram(
 )
 
 
-def record_tokens(usage: TokenUsage, *, kind: str, cost_usd: float | None = None) -> None:
+def record_tokens(usage: TokenUsage, *, kind: str) -> None:
+    """kind: ingestion_embedding | query_embedding | rewrite | rerank | generation."""
     if usage.prompt_tokens:
         LLM_TOKENS.labels(usage.model, kind, "input").inc(usage.prompt_tokens)
     if usage.completion_tokens:
         LLM_TOKENS.labels(usage.model, kind, "output").inc(usage.completion_tokens)
-    if cost_usd:
-        LLM_COST.labels(usage.model).inc(cost_usd)
+
+
+def record_cost(model: str, cost_usd: float) -> None:
+    if cost_usd > 0:
+        LLM_COST.labels(model).inc(cost_usd)

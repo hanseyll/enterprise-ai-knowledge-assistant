@@ -129,7 +129,7 @@ class IngestionService:
             raise ExtractionError("document produced no chunks")
         inputs = [embedding_input(document.title, d.heading, d.content) for d in drafts]
         result = await self._embedder.embed_documents(inputs)
-        metrics.record_tokens(result.usage, kind="embedding")
+        metrics.record_tokens(result.usage, kind="ingestion_embedding")
         return [
             Chunk(
                 document_id=document.id,

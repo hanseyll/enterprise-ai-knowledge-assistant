@@ -493,3 +493,25 @@ class TestRag:
         sources = build_context(chunks, tok, max_tokens=100)
         assert [s.chunk.chunk_index for s in sources] == [1, 2]
         assert [s.source_id for s in sources] == ["S1", "S2"]
+
+
+async def test_token_metrics_are_not_double_counted(settings: Settings) -> None:
+    from prometheus_client import REGISTRY
+
+    def sample(model: str, kind: str) -> float:
+        value = REGISTRY.get_sample_value(
+            "llm_tokens_total", {"model": model, "kind": kind, "direction": "input"}
+        )
+        return value or 0.0
+
+    c, _ = await rag_container(
+        settings, {"answer": "25 [S1]", "citations": ["S1"], "insufficient_evidence": False}
+    )
+    model = c.embedder.model
+    before = {k: sample(model, k) for k in ("query_embedding", "generation", "query")}
+    gen_before = sample("gpt-4.1-mini", "generation")
+    answer = await c.rag.answer(ALICE, "How many vacation days?", opts())
+    embedded = sum(u.prompt_tokens for u in answer.usage if u.model == model)
+    assert sample(model, "query_embedding") - before["query_embedding"] == embedded
+    assert sample(model, "query") == before["query"]  # legacy double-count label unused
+    assert sample("gpt-4.1-mini", "generation") - gen_before == 1000
