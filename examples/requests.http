@@ -1,0 +1,56 @@
+### Example requests (VS Code REST Client / JetBrains HTTP client).
+### Mint a token first:  python scripts/create_token.py --user alice --roles editor
+@base = http://localhost:8000
+@token = paste-token-here
+
+### Upload a document (restricted to the finance group, tagged)
+POST {{base}}/v1/documents
+Authorization: Bearer {{token}}
+Content-Type: multipart/form-data; boundary=b
+
+--b
+Content-Disposition: form-data; name="file"; filename="expense_policy.md"
+Content-Type: text/markdown
+
+< ../data/sample_corpus/expense_policy.md
+--b
+Content-Disposition: form-data; name="visibility"
+
+restricted
+--b
+Content-Disposition: form-data; name="allowed_groups"
+
+finance
+--b
+Content-Disposition: form-data; name="tags"
+
+finance,policy
+--b--
+
+### List my visible documents
+GET {{base}}/v1/documents?status=ready&limit=20
+Authorization: Bearer {{token}}
+
+### Ask a question (grounded answer + citations)
+POST {{base}}/v1/query
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "question": "Who must approve an expense of 2,500 USD?",
+  "top_k": 5,
+  "mode": "hybrid",
+  "filters": {"tags": ["finance"]},
+  "include_retrieved": true
+}
+
+### Retrieval only (debug ranking)
+POST {{base}}/v1/search
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{"query": "hotel limit per night", "mode": "hybrid", "top_k": 5, "rerank": false}
+
+### Usage and cost (scope=tenant requires admin)
+GET {{base}}/v1/usage?days=30&scope=me
+Authorization: Bearer {{token}}
