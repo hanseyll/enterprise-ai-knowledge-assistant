@@ -2,13 +2,12 @@
 
 > **Honesty note.** Every number on this page was produced by `app/evaluation/runner.py` in
 > this repository, and the raw per-question results are committed under `evaluation/results/`.
-> All runs so far use the **offline** configuration: the deterministic hashing embedder
-> and the extractive stand-in generator (ADR 0007), on the in-memory backend and on
-> PostgreSQL + pgvector (Docker Compose, pgvector 0.8.7). They measure
-> the *pipeline* (chunking, fusion, ACL, citation verification) with a lexical baseline. They
-> are **not** measurements of OpenAI model quality. No run with real models or Ragas judges
-> has been executed yet, because no API key was available in the build environment. The
-> command for that run is below.
+> The offline runs use the deterministic hashing embedder and the extractive stand-in
+> generator (ADR 0007); they measure the *pipeline* (chunking, fusion, ACL, citation
+> verification), not model quality. The section "Results: OpenAI models" is a run with
+> `text-embedding-3-small`, `gpt-4.1-mini` and Ragas judges on PostgreSQL + pgvector.
+> Costs there come from the app's own token accounting and price table, not from an
+> OpenAI invoice.
 
 ## Dataset
 
@@ -48,6 +47,71 @@ chunking configuration.
 Precision@5 is structurally low on this corpus: most documents produce 1–2 chunks at 400
 tokens, so at most 1–2 of the 5 slots *can* be relevant. Use recall, MRR and nDCG to compare
 configurations.
+
+## Results: OpenAI models (PostgreSQL + pgvector)
+
+Configuration: `text-embedding-3-small` (1536-d), `gpt-4.1-mini`, PostgreSQL 17 +
+pgvector 0.8.7 (Docker Compose), 400/60-token chunks, k=5, threshold 0.0, Ragas 0.4.4
+with `gpt-4.1-mini` as judge. Run on 2026-12-03. Report:
+`evaluation/results/openai_postgres_baseline.md`.
+
+| mode | precision@5 | recall@5 | MRR | nDCG@5 | p50 ms |
+|---|---|---|---|---|---|
+| semantic | 0.434 | 1.000 | 0.966 | **0.865** | 376 |
+| keyword | 0.338 | 1.000 | 0.960 | 0.729 | 48 |
+| **hybrid (RRF)** | 0.379 | 1.000 | **1.000** | 0.801 | 92 |
+| hybrid + LLM rerank | 0.407 | 1.000 | 1.000 | 0.840 | 2,974 |
+
+Semantic latency includes the query-embedding API call; the hybrid row reuses the cached
+query embedding (`query_embedding_cache_ttl_seconds`), so it shows search time only.
+
+Generation (hybrid + rerank, 32 questions):
+
+| metric | value |
+|---|---|
+| answer rate (answerable) | 1.00 |
+| abstention rate (unanswerable) | 1.00 |
+| citation precision | 1.00 |
+| Ragas faithfulness | 1.00 (29 answers judged) |
+| Ragas answer relevancy | 0.88 |
+| latency p50 / p95 | 4.1 s / 5.1 s |
+| mean tokens per query | 3,880 prompt + 230 completion |
+| cost | $0.0019 per query, $0.061 for the run (excluding Ragas judge calls) |
+
+Without rerank (`evaluation/results/openai_sweep_t0.0.md`) the generation metrics are
+the same (1.00 / 1.00 / 1.00) with ~1,120 prompt tokens and **$0.0005 per query**: on
+this corpus the LLM reranker costs ~4x more per question for a ranking that hybrid search
+already gets right (MRR 1.00).
+
+### Findings with real models
+
+1. **Dense embeddings close the paraphrase gap.** Semantic recall@5 on paraphrase
+   questions goes from 0.67 (hashing) to **1.00**, MRR from 0.58 to 0.92.
+2. **`SIMILARITY_THRESHOLD` calibrated for `text-embedding-3-small`** (no rerank, reports
+   `openai_sweep_t*.md`):
+
+   | threshold | semantic recall@5 | semantic MRR | hybrid recall@5 | answers / abstentions |
+   |---|---|---|---|---|
+   | 0.0 | 1.000 | 0.966 | 1.000 | 1.00 / 1.00 |
+   | 0.2 | 1.000 | 0.966 | 1.000 | 1.00 / 1.00 |
+   | 0.3 | 1.000 | 0.966 | 1.000 | 1.00 / 1.00 |
+   | 0.4 | 0.828 | 0.828 | 1.000 | 1.00 / 1.00 |
+   | 0.5 | 0.534 | 0.552 | 1.000 | 1.00 / 1.00 |
+
+   Semantic recall holds up to 0.3 and breaks at 0.4, so the default **0.25** (used by
+   the live demo) is confirmed with a margin. Hybrid is unaffected because keyword hits
+   still pass. Abstention is 1.00 even at 0.0: the model abstains on its own, so the
+   threshold mainly trims weak context (prompt tokens fall ~7% from 0.0 to 0.4).
+3. **The corpus is now too easy to rank the modes.** Every mode reaches recall@5 = 1.00
+   with real embeddings. A larger corpus with harder, less lexical questions is needed to
+   measure hybrid's and the reranker's value; until then these are ceiling results on 10
+   short documents, not general quality claims.
+4. **Answer relevancy is the one metric below 1.0, and partly a judge artifact.** The
+   lowest scores are paraphrase questions with correct, faithful answers: "Is there money
+   for attending conferences?" → "Yes, each employee has an annual learning budget of
+   1,500 USD…" scored 0.39. Ragas generates questions back from the answer and compares
+   embeddings, which penalises short answers and extra context (p01 also mentions
+   parental leave). Read it as a signal for verbosity, not correctness.
 
 ## Results: offline baseline
 
@@ -141,7 +205,7 @@ python -m app.evaluation.runner --threshold 0.0 --chunk-size 200 --chunk-overlap
 # against PostgreSQL + pgvector (real HNSW + ts_rank)
 python -m app.evaluation.runner --backend postgres
 
-# real models + Ragas faithfulness / answer relevancy (costs money)
+# real models + Ragas faithfulness / answer relevancy (costs money; ~$0.06 + judge calls)
 $env:OPENAI_API_KEY="sk-..."; $env:EMBEDDING_PROVIDER="openai"; $env:CHAT_PROVIDER="openai"
 pip install -e ".[eval]"
 python -m app.evaluation.runner --rerank --ragas --name openai_baseline

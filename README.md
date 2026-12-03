@@ -242,9 +242,13 @@ Offline baseline (hashing embedder, extractive generator, measured):
 Abstention on unanswerable questions: 1.00. Citation precision: 0.96. The same run on
 PostgreSQL + pgvector gives identical semantic numbers, but its full-text search alone
 already reaches recall 1.00, because the in-memory keyword scorer has no stemming or
-stopwords. On this small corpus hybrid doesn't beat a strong keyword baseline. A run with
-OpenAI models and Ragas judges hasn't been executed yet (no key in the build environment). Findings
-and the exact commands are in [docs/EVALUATION.md](docs/EVALUATION.md).
+stopwords. On this small corpus hybrid doesn't beat a strong keyword baseline.
+
+With real models (`text-embedding-3-small`, `gpt-4.1-mini`, PostgreSQL): recall@5 1.00 in
+every mode, hybrid MRR 1.00, answer rate 1.00, abstention 1.00, citation precision 1.00,
+Ragas faithfulness 1.00 and answer relevancy 0.88, at about $0.0005 per question without
+rerank. The corpus is now too easy to separate the modes. Findings, the threshold
+calibration and the exact commands are in [docs/EVALUATION.md](docs/EVALUATION.md).
 
 ## Screenshots
 
@@ -267,8 +271,8 @@ and the exact commands are in [docs/EVALUATION.md](docs/EVALUATION.md).
 ## Known limitations
 
 No OCR for scanned PDFs; PDF tables are extracted as plain text; English full-text
-configuration; citation checks prove attribution, not entailment; no run with real OpenAI
-models yet. Full list in [docs/PROGRESS.md](docs/PROGRESS.md).
+configuration; citation checks prove attribution, not entailment; the evaluation corpus
+(10 documents, 32 questions) is too small to rank retrieval modes with real embeddings. Full list in [docs/PROGRESS.md](docs/PROGRESS.md).
 
 ## Roadmap
 

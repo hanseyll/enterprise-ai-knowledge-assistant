@@ -12,7 +12,7 @@ Last updated: 2026-12-02. Verified status only: anything not executed is marked 
 | 4. Retrieval | Done | pgvector HNSW semantic search, Postgres FTS keyword search, ACL + metadata filters in SQL, thresholds |
 | 5. RAG | Done | Context packing, versioned prompts, strict structured outputs, citation verification, insufficient-evidence fallback |
 | 6. Advanced RAG | Done | Hybrid RRF fusion, LLM listwise reranking, optional query rewriting |
-| 7. Evaluation | Done (offline) | Dataset (32 q), retrieval + answer metrics, reports, CI gate; offline runs on the in-memory backend and on PostgreSQL + pgvector. **Ragas run with real models not executed** (no API key) |
+| 7. Evaluation | Done | Dataset (32 q), retrieval + answer metrics, reports, CI gate; offline runs on the in-memory backend and on PostgreSQL + pgvector; run with OpenAI models + Ragas on PostgreSQL (2026-12-03) and threshold calibration for `text-embedding-3-small` |
 | 8. Production | Done | JWT auth, roles, document ACL, rate limiting, request tracing, structured logs with redaction, Prometheus metrics, health checks, cost tracking + usage API |
 | 9. Framework comparison | Done | LangChain LCEL pipeline over the same retriever; comparison doc |
 | 10. Portfolio | Done | README, architecture diagrams, 9 ADRs, API docs, learning notes, screenshots, CI workflow. **Not pushed to GitHub** |
@@ -116,9 +116,9 @@ mypy (strict)     -> Success: no issues found in 58 source files
 
 ## Remaining tasks (need resources not available in the build environment)
 
-1. Run the evaluation with OpenAI models and Ragas (`--ragas`) and publish the numbers
-   next to the offline baseline; recalibrate `SIMILARITY_THRESHOLD` for
-   `text-embedding-3-small`.
+1. A larger, harder evaluation set: with real embeddings every mode reaches recall@5 =
+   1.00 on the current 10 documents, so it no longer separates semantic, keyword, hybrid
+   and rerank (docs/EVALUATION.md).
 
 ## Technical debt
 
