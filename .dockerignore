@@ -4,7 +4,9 @@
 .pytest_cache
 .ruff_cache
 .mypy_cache
-data
+# keep only the sample corpus (demo seed); never local uploads
+data/*
+!data/sample_corpus
 tests
 docs
 *.md

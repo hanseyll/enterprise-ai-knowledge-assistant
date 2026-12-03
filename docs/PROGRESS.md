@@ -17,7 +17,7 @@ Last updated: 2026-12-02. Verified status only: anything not executed is marked 
 | 9. Framework comparison | Done | LangChain LCEL pipeline over the same retriever; comparison doc |
 | 10. Portfolio | Done | README, architecture diagrams, 9 ADRs, API docs, learning notes, screenshots, CI workflow. **Not pushed to GitHub** |
 
-| 11. Web UI | Done (local) | React + TypeScript + Vite UI served by FastAPI; demo sign-in with server-defined personas, sample-corpus seed, uploads switch (ADR 0010). Verified in a browser; **not deployed yet**; no frontend unit tests or CI job yet |
+| 11. Web UI | Done (local) | React + TypeScript + Vite UI served by FastAPI; demo sign-in with server-defined personas, sample-corpus seed, uploads switch (ADR 0010). Verified in a browser; 17 Vitest tests; CI job; the Docker image builds and serves the UI. **Not deployed yet** |
 
 ## Test results (last run in the development environment)
 
@@ -25,7 +25,7 @@ Environment: Windows 11, Python 3.14.0, Docker Desktop 4.49 (engine 28.5.1), no 
 
 ```
 pytest            -> 140 passed (with TEST_DATABASE_URL; 132 passed, 8 skipped without)
-frontend          -> npm run build (tsc strict type-check + Vite build) passes
+frontend          -> npm test: 17 passed (Vitest); npm run build (tsc strict + Vite) passes
 ruff check .      -> All checks passed
 ruff format       -> all files formatted
 mypy (strict)     -> Success: no issues found in 54 source files
@@ -81,9 +81,8 @@ mypy (strict)     -> Success: no issues found in 54 source files
 1. Run the evaluation with OpenAI models and Ragas (`--ragas`) and publish the numbers
    next to the offline baseline; recalibrate `SIMILARITY_THRESHOLD` for
    `text-embedding-3-small`.
-2. Frontend tests (Vitest + Testing Library) and a frontend job in CI.
-3. Dockerfile stage that builds `frontend/dist` into the image; deployment (Neon Postgres +
-   Render/Railway/Fly) with demo settings, an OpenAI spend cap and uploads policy.
+2. Deployment (Neon Postgres + Render/Railway/Fly) with the public demo settings in
+   docs/DEPLOYMENT.md, an OpenAI spend cap and an uploads policy.
 
 ## Technical debt
 

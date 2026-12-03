@@ -119,9 +119,12 @@ API and running tests, not for judging answer quality.
 ```powershell
 Copy-Item .env.example .env
 # for real models set: OPENAI_API_KEY=..., EMBEDDING_PROVIDER=openai, CHAT_PROVIDER=openai
-docker compose up -d --build     # postgres+pgvector, redis, migrations, api, worker
+docker compose up -d --build     # postgres+pgvector, redis, migrations, api + web UI, worker
 python scripts/demo.py
 ```
+
+The image builds the web UI too, so http://localhost:8000 serves it. To get the persona
+sign-in, set `DEMO_AUTH_ENABLED=true` and `DEMO_SEED_CORPUS=true` in `.env`.
 
 ### Get a token
 
@@ -206,10 +209,14 @@ ruff check .; ruff format --check .; mypy
 # PostgreSQL + pgvector integration tests
 docker compose up -d postgres
 $env:TEST_DATABASE_URL="postgresql+asyncpg://rag:rag@localhost:5433/rag_test"; pytest tests/integration
+
+# Web UI: Vitest + Testing Library (API mocked at fetch), strict type-check, build
+cd frontend; npm ci; npm test; npm run build
 ```
 
 The test suite uses deterministic adapters and a mocked OpenAI HTTP transport. No test calls
-a paid API. Last local run: **140 passed** with `TEST_DATABASE_URL` set (Docker Compose
+a paid API. Web UI: **17 tests** (citation rendering, API client errors and 401
+handling, persona sign-in flow). Last local backend run: **140 passed** with `TEST_DATABASE_URL` set (Docker Compose
 Postgres 17 + pgvector 0.8.7). Without a database the 8 integration tests skip. See
 [docs/PROGRESS.md](docs/PROGRESS.md).
 

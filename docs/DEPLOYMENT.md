@@ -13,12 +13,34 @@ Services: `postgres` (host port 5433, also creates `rag_test` for integration te
 `redis` (6380), one-shot `migrate` (`alembic upgrade head`), `api` (8000, `INGESTION_MODE=worker`),
 `worker` (scale with `docker compose up -d --scale worker=3`).
 
-The image is multi-stage, runs as a non-root user, pre-downloads the tokenizer vocabulary
-(no network needed at runtime) and has a `HEALTHCHECK` on `/health/live`.
+Open http://localhost:8000 for the web UI. With the default `.env` demo sign-in is off,
+so the UI asks for a token (`python scripts/create_token.py --roles editor`).
 
-> Status: the Dockerfile and Compose file are written but **have not been built or run in
-> the original development environment**, because Docker Desktop failed to start there. CI
-> builds the image (`docker` job). Treat the first `docker compose up` as unverified.
+The image has three stages:
+1. **ui** (Node 24): type-checks and builds `frontend/` into static files.
+2. **build** (Python 3.12): installs the app into a venv and pre-downloads the tokenizer
+   vocabulary, so no network is needed at runtime.
+3. **runtime** (slim, non-root): copies the venv, the UI build (`frontend/dist`, served at
+   `/`) and `data/sample_corpus` (for `DEMO_SEED_CORPUS`). No Node in the final image.
+   `HEALTHCHECK` on `/health/live`.
+
+Verified locally on Docker Desktop 4.49: `docker compose up -d --build` builds once
+(`migrate`) and reuses the image for `api`/`worker`. On a fresh database it migrates, seeds
+the 10 sample documents through the worker queue (all reach `ready`, the price list
+restricted to `sales`) and serves the UI and API from port 8000.
+
+### Public demo settings
+
+| Variable | Demo value | Why |
+|---|---|---|
+| `ENVIRONMENT` | `production` | enables the startup guards (strong `JWT_SECRET`, no memory backend, no offline chat model) |
+| `JWT_SECRET` | 48+ random chars | signs demo tokens |
+| `DEMO_AUTH_ENABLED` | `true` | persona sign-in (ADR 0010); never for real tenants |
+| `DEMO_SEED_CORPUS` | `true` | idempotent sample-corpus ingestion at startup |
+| `UPLOADS_ENABLED` | your call | `false` keeps the demo to the sample corpus |
+| `RATE_LIMIT_PER_MINUTE` | low, e.g. `10` | protects LLM spend per user |
+| `OPENAI_API_KEY`, `CHAT_PROVIDER=openai`, `EMBEDDING_PROVIDER=openai` | key required | production refuses the offline chat model; real embeddings are what make semantic search worth showing. Also set a monthly spend limit in the OpenAI dashboard |
+| `SIMILARITY_THRESHOLD` | calibrate | 0.25 is a starting point for `text-embedding-3-small` (docs/EVALUATION.md) |
 
 ## Production reference on AWS
 

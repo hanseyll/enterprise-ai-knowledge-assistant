@@ -1,4 +1,13 @@
 # syntax=docker/dockerfile:1.7
+# ---------- web UI stage: type-check and build the static bundle ----------
+# Only the built files reach the runtime image (no Node, no node_modules).
+FROM node:24-alpine AS ui
+WORKDIR /ui
+COPY frontend/package.json frontend/package-lock.json ./
+RUN npm ci --no-audit --no-fund
+COPY frontend/ ./
+RUN npm run build
+
 # ---------- build stage: resolve and install dependencies into a venv ----------
 FROM python:3.12-slim AS build
 ENV PIP_NO_CACHE_DIR=1 PIP_DISABLE_PIP_VERSION_CHECK=1
@@ -25,6 +34,10 @@ WORKDIR /app
 COPY --chown=app:app alembic.ini ./
 COPY --chown=app:app alembic ./alembic
 COPY --chown=app:app app ./app
+# Served by FastAPI at / (FRONTEND_DIST defaults to ./frontend/dist).
+COPY --from=ui --chown=app:app /ui/dist ./frontend/dist
+# Sample corpus for DEMO_SEED_CORPUS=true (read-only; uploads go to /data/uploads).
+COPY --chown=app:app data/sample_corpus ./data/sample_corpus
 USER app
 EXPOSE 8000
 HEALTHCHECK --interval=15s --timeout=3s --start-period=20s --retries=3 \
