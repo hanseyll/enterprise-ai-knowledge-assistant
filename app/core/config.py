@@ -10,7 +10,7 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Self
 
-from pydantic import Field, SecretStr, model_validator
+from pydantic import Field, SecretStr, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 _INSECURE_DEV_SECRET = "dev-insecure-change-me-0123456789abcdef"  # noqa: S105 - dev default, rejected in prod
@@ -116,6 +116,14 @@ class Settings(BaseSettings):
     query_embedding_cache_ttl_seconds: int = 7 * 24 * 3600
     # JSON object: {"model": {"input": usd_per_1m, "output": usd_per_1m}}; merged over defaults.
     pricing_overrides: dict[str, dict[str, float]] = Field(default_factory=dict)
+
+    @field_validator("openai_api_key", "openai_base_url", "redis_url", mode="before")
+    @classmethod
+    def _blank_is_unset(cls, value: object) -> object:
+        """``OPENAI_API_KEY=`` in an env file means "not configured", not an empty key."""
+        if isinstance(value, str) and not value.strip():
+            return None
+        return value
 
     @property
     def max_upload_bytes(self) -> int:

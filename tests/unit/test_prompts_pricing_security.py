@@ -155,6 +155,12 @@ class TestSettings:
         with pytest.raises(ValidationError, match="OPENAI_API_KEY"):
             make_settings(chat_provider="openai")
 
+    def test_blank_optional_values_mean_unset(self) -> None:
+        s = make_settings(openai_api_key="", openai_base_url="  ", redis_url="")
+        assert s.openai_api_key is None and s.openai_base_url is None and s.redis_url is None
+        with pytest.raises(ValidationError, match="OPENAI_API_KEY"):
+            make_settings(openai_api_key="", chat_provider="openai")
+
     def test_secret_not_in_repr(self) -> None:
         s = make_settings(openai_api_key="sk-supersecretvalue", embedding_provider="openai")
         assert "sk-supersecretvalue" not in repr(s)
