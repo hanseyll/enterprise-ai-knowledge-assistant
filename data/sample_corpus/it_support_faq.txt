@@ -1,0 +1,22 @@
+IT Support FAQ
+
+How do I get IT help?
+Open a ticket in the IT portal or write to the #it-help channel. Urgent issues that block your work can be escalated by phone to the service desk. The service desk is staffed Monday to Friday from 08:00 to 20:00 CET.
+
+What are the ticket response times?
+Priority 1 tickets (complete work stoppage) receive a response within 1 hour. Priority 2 tickets receive a response within 4 business hours. All other tickets receive a response within 2 business days.
+
+How do I reset my password?
+Use the self-service password reset in the IT portal. You will need your MFA device. If you have lost your MFA device, call the service desk; identity verification by video call is required before the reset.
+
+Which VPN client do we use?
+Acme uses the WireGuard-based corporate VPN client, which is installed automatically on company-managed laptops. The VPN is required to access internal systems from outside the office.
+
+Can I install software on my laptop?
+Software from the company app catalog can be installed without approval. Other software requires a ticket and a security review, which usually takes 3 business days.
+
+How do I connect to the office printer?
+Printers are added automatically when you are connected to the office network. Print jobs are released at the printer with your badge.
+
+When is my laptop replaced?
+Laptops are replaced every 3 years, or earlier when they are defective and cannot be repaired economically.
