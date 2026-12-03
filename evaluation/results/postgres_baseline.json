@@ -1,0 +1,2799 @@
+{
+  "timestamp": "2026-12-03T00:43:01Z",
+  "config": {
+    "dataset": "acme_eval_v1.jsonl",
+    "questions": 32,
+    "backend": "postgres",
+    "embedding_model": "hashing-v1-1536",
+    "chat_model": "extractive-offline-v1",
+    "chunk_size_tokens": 400,
+    "chunk_overlap_tokens": 60,
+    "k": 5,
+    "similarity_threshold": 0.0,
+    "answer_mode": "hybrid",
+    "rerank": true,
+    "python": "3.14.0"
+  },
+  "summary": {
+    "retrieval": {
+      "semantic": {
+        "precision@5": 0.2828,
+        "recall@5": 0.931,
+        "mrr": 0.8736,
+        "hit@5": 0.931,
+        "ndcg@5": 0.6219,
+        "latency_p50_ms": 4.51,
+        "latency_p95_ms": 5.12
+      },
+      "keyword": {
+        "precision@5": 0.3379,
+        "recall@5": 1.0,
+        "mrr": 0.9598,
+        "hit@5": 1.0,
+        "ndcg@5": 0.7289,
+        "latency_p50_ms": 3.52,
+        "latency_p95_ms": 4.1
+      },
+      "hybrid": {
+        "precision@5": 0.3448,
+        "recall@5": 1.0,
+        "mrr": 0.9379,
+        "hit@5": 1.0,
+        "ndcg@5": 0.723,
+        "latency_p50_ms": 5.67,
+        "latency_p95_ms": 6.28
+      },
+      "hybrid+rerank": {
+        "precision@5": 0.331,
+        "recall@5": 0.9655,
+        "mrr": 0.9655,
+        "hit@5": 0.9655,
+        "ndcg@5": 0.7265,
+        "latency_p50_ms": 6.49,
+        "latency_p95_ms": 6.98
+      }
+    },
+    "retrieval_by_category": {
+      "semantic/factual": {
+        "recall@5": 1.0,
+        "mrr": 0.9417
+      },
+      "semantic/paraphrase": {
+        "recall@5": 0.6667,
+        "mrr": 0.5833
+      },
+      "semantic/multi_doc": {
+        "recall@5": 1.0,
+        "mrr": 1.0
+      },
+      "keyword/factual": {
+        "recall@5": 1.0,
+        "mrr": 1.0
+      },
+      "keyword/paraphrase": {
+        "recall@5": 1.0,
+        "mrr": 0.8056
+      },
+      "keyword/multi_doc": {
+        "recall@5": 1.0,
+        "mrr": 1.0
+      },
+      "hybrid/factual": {
+        "recall@5": 1.0,
+        "mrr": 0.975
+      },
+      "hybrid/paraphrase": {
+        "recall@5": 1.0,
+        "mrr": 0.7833
+      },
+      "hybrid/multi_doc": {
+        "recall@5": 1.0,
+        "mrr": 1.0
+      },
+      "hybrid+rerank/factual": {
+        "recall@5": 1.0,
+        "mrr": 1.0
+      },
+      "hybrid+rerank/paraphrase": {
+        "recall@5": 0.8333,
+        "mrr": 0.8333
+      },
+      "hybrid+rerank/multi_doc": {
+        "recall@5": 1.0,
+        "mrr": 1.0
+      }
+    },
+    "generation": {
+      "answer_rate_answerable": 0.7931,
+      "abstention_rate_unanswerable": 1.0,
+      "citation_precision": 0.9638,
+      "faithfulness": null,
+      "answer_relevancy": null,
+      "latency_p50_ms": 6.98,
+      "latency_p95_ms": 7.73,
+      "mean_prompt_tokens": 3639.3,
+      "mean_completion_tokens": 353.7,
+      "mean_embedding_tokens": 1.0,
+      "mean_cost_usd_per_query": 0.0,
+      "total_cost_usd": 0.0
+    }
+  },
+  "retrieval_rows": [
+    {
+      "id": "q01",
+      "category": "factual",
+      "mode": "semantic",
+      "retrieved": [
+        "employee_handbook.md",
+        "employee_handbook.md",
+        "expense_policy.md",
+        "information_security_policy.md",
+        "information_security_policy.md"
+      ],
+      "precision": 0.4,
+      "recall": 1.0,
+      "rr": 1.0,
+      "hit": 1.0,
+      "ndcg": 0.7653606369886217,
+      "latency_ms": 7.83
+    },
+    {
+      "id": "q02",
+      "category": "factual",
+      "mode": "semantic",
+      "retrieved": [
+        "employee_handbook.md",
+        "data_retention_policy.md",
+        "expense_policy.md",
+        "expense_policy.md",
+        "product_pricing_2026.md"
+      ],
+      "precision": 0.2,
+      "recall": 1.0,
+      "rr": 1.0,
+      "hit": 1.0,
+      "ndcg": 0.46927872602275644,
+      "latency_ms": 4.6
+    },
+    {
+      "id": "q03",
+      "category": "factual",
+      "mode": "semantic",
+      "retrieved": [
+        "employee_handbook.md",
+        "onboarding_guide.md",
+        "information_security_policy.md",
+        "information_security_policy.md",
+        "onboarding_guide.md"
+      ],
+      "precision": 0.2,
+      "recall": 1.0,
+      "rr": 1.0,
+      "hit": 1.0,
+      "ndcg": 0.46927872602275644,
+      "latency_ms": 4.87
+    },
+    {
+      "id": "q04",
+      "category": "factual",
+      "mode": "semantic",
+      "retrieved": [
+        "employee_handbook.md",
+        "employee_handbook.md",
+        "expense_policy.md",
+        "product_pricing_2026.md",
+        "expense_policy.md"
+      ],
+      "precision": 0.4,
+      "recall": 1.0,
+      "rr": 1.0,
+      "hit": 1.0,
+      "ndcg": 0.7653606369886217,
+      "latency_ms": 4.51
+    },
+    {
+      "id": "q05",
+      "category": "factual",
+      "mode": "semantic",
+      "retrieved": [
+        "expense_policy.md",
+        "it_support_faq.txt",
+        "information_security_policy.md",
+        "incident_response_runbook.md",
+        "product_pricing_2026.md"
+      ],
+      "precision": 0.2,
+      "recall": 1.0,
+      "rr": 1.0,
+      "hit": 1.0,
+      "ndcg": 0.6131471927654584,
+      "latency_ms": 4.71
+    },
+    {
+      "id": "q06",
+      "category": "factual",
+      "mode": "semantic",
+      "retrieved": [
+        "expense_policy.md",
+        "information_security_policy.md",
+        "expense_policy.md",
+        "incident_response_runbook.md",
+        "incident_response_runbook.md"
+      ],
+      "precision": 0.4,
+      "recall": 1.0,
+      "rr": 1.0,
+      "hit": 1.0,
+      "ndcg": 0.9197207891481876,
+      "latency_ms": 4.4
+    },
+    {
+      "id": "q07",
+      "category": "factual",
+      "mode": "semantic",
+      "retrieved": [
+        "expense_policy.md",
+        "expense_policy.md",
+        "employee_handbook.md",
+        "employee_handbook.md",
+        "travel_policy.md"
+      ],
+      "precision": 0.4,
+      "recall": 1.0,
+      "rr": 1.0,
+      "hit": 1.0,
+      "ndcg": 1.0,
+      "latency_ms": 4.31
+    },
+    {
+      "id": "q08",
+      "category": "factual",
+      "mode": "semantic",
+      "retrieved": [
+        "information_security_policy.md",
+        "onboarding_guide.md",
+        "it_support_faq.txt",
+        "employee_handbook.md",
+        "employee_handbook.md"
+      ],
+      "precision": 0.2,
+      "recall": 1.0,
+      "rr": 1.0,
+      "hit": 1.0,
+      "ndcg": 0.46927872602275644,
+      "latency_ms": 4.39
+    },
+    {
+      "id": "q09",
+      "category": "factual",
+      "mode": "semantic",
+      "retrieved": [
+        "information_security_policy.md",
+        "information_security_policy.md",
+        "employee_handbook.md",
+        "onboarding_guide.md",
+        "code_review_guidelines.md"
+      ],
+      "precision": 0.4,
+      "recall": 1.0,
+      "rr": 1.0,
+      "hit": 1.0,
+      "ndcg": 0.7653606369886217,
+      "latency_ms": 4.65
+    },
+    {
+      "id": "q10",
+      "category": "factual",
+      "mode": "semantic",
+      "retrieved": [
+        "incident_response_runbook.md",
+        "data_retention_policy.md",
+        "information_security_policy.md",
+        "data_retention_policy.md",
+        "incident_response_runbook.md"
+      ],
+      "precision": 0.2,
+      "recall": 1.0,
+      "rr": 0.3333333333333333,
+      "hit": 1.0,
+      "ndcg": 0.23463936301137822,
+      "latency_ms": 4.34
+    },
+    {
+      "id": "q11",
+      "category": "factual",
+      "mode": "semantic",
+      "retrieved": [
+        "incident_response_runbook.md",
+        "information_security_policy.md",
+        "incident_response_runbook.md",
+        "travel_policy.md",
+        "information_security_policy.md"
+      ],
+      "precision": 0.4,
+      "recall": 1.0,
+      "rr": 1.0,
+      "hit": 1.0,
+      "ndcg": 0.7039180890341347,
+      "latency_ms": 4.44
+    },
+    {
+      "id": "q12",
+      "category": "factual",
+      "mode": "semantic",
+      "retrieved": [
+        "incident_response_runbook.md",
+        "incident_response_runbook.md",
+        "incident_response_runbook.md",
+        "information_security_policy.md",
+        "information_security_policy.md"
+      ],
+      "precision": 0.6,
+      "recall": 1.0,
+      "rr": 1.0,
+      "hit": 1.0,
+      "ndcg": 1.0,
+      "latency_ms": 4.58
+    },
+    {
+      "id": "q13",
+      "category": "factual",
+      "mode": "semantic",
+      "retrieved": [
+        "onboarding_guide.md",
+        "product_pricing_2026.md",
+        "incident_response_runbook.md",
+        "expense_policy.md",
+        "information_security_policy.md"
+      ],
+      "precision": 0.2,
+      "recall": 1.0,
+      "rr": 1.0,
+      "hit": 1.0,
+      "ndcg": 0.6131471927654584,
+      "latency_ms": 4.57
+    },
+    {
+      "id": "q14",
+      "category": "factual",
+      "mode": "semantic",
+      "retrieved": [
+        "onboarding_guide.md",
+        "data_retention_policy.md",
+        "code_review_guidelines.md",
+        "information_security_policy.md",
+        "expense_policy.md"
+      ],
+      "precision": 0.2,
+      "recall": 1.0,
+      "rr": 1.0,
+      "hit": 1.0,
+      "ndcg": 0.6131471927654584,
+      "latency_ms": 4.33
+    },
+    {
+      "id": "q15",
+      "category": "factual",
+      "mode": "semantic",
+      "retrieved": [
+        "it_support_faq.txt",
+        "incident_response_runbook.md",
+        "information_security_policy.md",
+        "data_retention_policy.md",
+        "employee_handbook.md"
+      ],
+      "precision": 0.2,
+      "recall": 1.0,
+      "rr": 1.0,
+      "hit": 1.0,
+      "ndcg": 1.0,
+      "latency_ms": 4.4
+    },
+    {
+      "id": "q16",
+      "category": "factual",
+      "mode": "semantic",
+      "retrieved": [
+        "it_support_faq.txt",
+        "product_pricing_2026.md",
+        "incident_response_runbook.md",
+        "data_retention_policy.md",
+        "employee_handbook.md"
+      ],
+      "precision": 0.2,
+      "recall": 1.0,
+      "rr": 1.0,
+      "hit": 1.0,
+      "ndcg": 1.0,
+      "latency_ms": 4.5
+    },
+    {
+      "id": "q17",
+      "category": "factual",
+      "mode": "semantic",
+      "retrieved": [
+        "travel_policy.md",
+        "product_pricing_2026.md",
+        "onboarding_guide.md",
+        "information_security_policy.md",
+        "expense_policy.md"
+      ],
+      "precision": 0.2,
+      "recall": 1.0,
+      "rr": 0.5,
+      "hit": 1.0,
+      "ndcg": 0.38685280723454163,
+      "latency_ms": 4.43
+    },
+    {
+      "id": "q18",
+      "category": "factual",
+      "mode": "semantic",
+      "retrieved": [
+        "data_retention_policy.md",
+        "code_review_guidelines.md",
+        "employee_handbook.md",
+        "information_security_policy.md",
+        "information_security_policy.md"
+      ],
+      "precision": 0.2,
+      "recall": 1.0,
+      "rr": 1.0,
+      "hit": 1.0,
+      "ndcg": 0.6131471927654584,
+      "latency_ms": 4.33
+    },
+    {
+      "id": "q19",
+      "category": "factual",
+      "mode": "semantic",
+      "retrieved": [
+        "travel_policy.md",
+        "travel_policy.md",
+        "employee_handbook.md",
+        "code_review_guidelines.md",
+        "product_pricing_2026.md"
+      ],
+      "precision": 0.4,
+      "recall": 1.0,
+      "rr": 1.0,
+      "hit": 1.0,
+      "ndcg": 1.0,
+      "latency_ms": 4.39
+    },
+    {
+      "id": "q20",
+      "category": "factual",
+      "mode": "semantic",
+      "retrieved": [
+        "code_review_guidelines.md",
+        "expense_policy.md",
+        "product_pricing_2026.md",
+        "it_support_faq.txt",
+        "data_retention_policy.md"
+      ],
+      "precision": 0.2,
+      "recall": 1.0,
+      "rr": 1.0,
+      "hit": 1.0,
+      "ndcg": 0.6131471927654584,
+      "latency_ms": 4.72
+    },
+    {
+      "id": "p01",
+      "category": "paraphrase",
+      "mode": "semantic",
+      "retrieved": [
+        "employee_handbook.md",
+        "product_pricing_2026.md",
+        "information_security_policy.md",
+        "code_review_guidelines.md",
+        "information_security_policy.md"
+      ],
+      "precision": 0.2,
+      "recall": 1.0,
+      "rr": 1.0,
+      "hit": 1.0,
+      "ndcg": 0.46927872602275644,
+      "latency_ms": 4.44
+    },
+    {
+      "id": "p02",
+      "category": "paraphrase",
+      "mode": "semantic",
+      "retrieved": [
+        "employee_handbook.md",
+        "incident_response_runbook.md",
+        "it_support_faq.txt",
+        "data_retention_policy.md",
+        "employee_handbook.md"
+      ],
+      "precision": 0.4,
+      "recall": 1.0,
+      "rr": 1.0,
+      "hit": 1.0,
+      "ndcg": 0.6508205185601091,
+      "latency_ms": 4.57
+    },
+    {
+      "id": "p03",
+      "category": "paraphrase",
+      "mode": "semantic",
+      "retrieved": [
+        "data_retention_policy.md",
+        "expense_policy.md",
+        "code_review_guidelines.md",
+        "data_retention_policy.md",
+        "incident_response_runbook.md"
+      ],
+      "precision": 0.0,
+      "recall": 0.0,
+      "rr": 0.0,
+      "hit": 0.0,
+      "ndcg": 0.0,
+      "latency_ms": 5.12
+    },
+    {
+      "id": "p04",
+      "category": "paraphrase",
+      "mode": "semantic",
+      "retrieved": [
+        "information_security_policy.md",
+        "information_security_policy.md",
+        "expense_policy.md",
+        "information_security_policy.md",
+        "data_retention_policy.md"
+      ],
+      "precision": 0.0,
+      "recall": 0.0,
+      "rr": 0.0,
+      "hit": 0.0,
+      "ndcg": 0.0,
+      "latency_ms": 4.37
+    },
+    {
+      "id": "p05",
+      "category": "paraphrase",
+      "mode": "semantic",
+      "retrieved": [
+        "information_security_policy.md",
+        "data_retention_policy.md",
+        "code_review_guidelines.md",
+        "code_review_guidelines.md",
+        "travel_policy.md"
+      ],
+      "precision": 0.2,
+      "recall": 1.0,
+      "rr": 0.5,
+      "hit": 1.0,
+      "ndcg": 0.38685280723454163,
+      "latency_ms": 4.7
+    },
+    {
+      "id": "p06",
+      "category": "paraphrase",
+      "mode": "semantic",
+      "retrieved": [
+        "employee_handbook.md",
+        "expense_policy.md",
+        "travel_policy.md",
+        "data_retention_policy.md",
+        "information_security_policy.md"
+      ],
+      "precision": 0.2,
+      "recall": 1.0,
+      "rr": 1.0,
+      "hit": 1.0,
+      "ndcg": 0.46927872602275644,
+      "latency_ms": 4.51
+    },
+    {
+      "id": "m01",
+      "category": "multi_doc",
+      "mode": "semantic",
+      "retrieved": [
+        "expense_policy.md",
+        "onboarding_guide.md",
+        "incident_response_runbook.md",
+        "code_review_guidelines.md",
+        "code_review_guidelines.md"
+      ],
+      "precision": 0.2,
+      "recall": 1.0,
+      "rr": 1.0,
+      "hit": 1.0,
+      "ndcg": 0.6131471927654584,
+      "latency_ms": 4.52
+    },
+    {
+      "id": "m02",
+      "category": "multi_doc",
+      "mode": "semantic",
+      "retrieved": [
+        "information_security_policy.md",
+        "onboarding_guide.md",
+        "onboarding_guide.md",
+        "code_review_guidelines.md",
+        "expense_policy.md"
+      ],
+      "precision": 0.6,
+      "recall": 1.0,
+      "rr": 1.0,
+      "hit": 1.0,
+      "ndcg": 0.7227265726449519,
+      "latency_ms": 4.7
+    },
+    {
+      "id": "m03",
+      "category": "multi_doc",
+      "mode": "semantic",
+      "retrieved": [
+        "travel_policy.md",
+        "incident_response_runbook.md",
+        "product_pricing_2026.md",
+        "travel_policy.md",
+        "expense_policy.md"
+      ],
+      "precision": 0.6,
+      "recall": 1.0,
+      "rr": 1.0,
+      "hit": 1.0,
+      "ndcg": 0.7095272044910244,
+      "latency_ms": 4.31
+    },
+    {
+      "id": "q01",
+      "category": "factual",
+      "mode": "keyword",
+      "retrieved": [
+        "employee_handbook.md",
+        "employee_handbook.md",
+        "expense_policy.md",
+        "it_support_faq.txt",
+        "expense_policy.md"
+      ],
+      "precision": 0.4,
+      "recall": 1.0,
+      "rr": 1.0,
+      "hit": 1.0,
+      "ndcg": 0.7653606369886217,
+      "latency_ms": 5.3
+    },
+    {
+      "id": "q02",
+      "category": "factual",
+      "mode": "keyword",
+      "retrieved": [
+        "employee_handbook.md",
+        "expense_policy.md",
+        "employee_handbook.md",
+        "employee_handbook.md",
+        "data_retention_policy.md"
+      ],
+      "precision": 0.6,
+      "recall": 1.0,
+      "rr": 1.0,
+      "hit": 1.0,
+      "ndcg": 0.9060254355346823,
+      "latency_ms": 4.1
+    },
+    {
+      "id": "q03",
+      "category": "factual",
+      "mode": "keyword",
+      "retrieved": [
+        "employee_handbook.md",
+        "expense_policy.md",
+        "data_retention_policy.md",
+        "it_support_faq.txt",
+        "code_review_guidelines.md"
+      ],
+      "precision": 0.2,
+      "recall": 1.0,
+      "rr": 1.0,
+      "hit": 1.0,
+      "ndcg": 0.46927872602275644,
+      "latency_ms": 3.69
+    },
+    {
+      "id": "q04",
+      "category": "factual",
+      "mode": "keyword",
+      "retrieved": [
+        "employee_handbook.md",
+        "employee_handbook.md",
+        "expense_policy.md",
+        "expense_policy.md",
+        "onboarding_guide.md"
+      ],
+      "precision": 0.4,
+      "recall": 1.0,
+      "rr": 1.0,
+      "hit": 1.0,
+      "ndcg": 0.7653606369886217,
+      "latency_ms": 3.44
+    },
+    {
+      "id": "q05",
+      "category": "factual",
+      "mode": "keyword",
+      "retrieved": [
+        "expense_policy.md",
+        "travel_policy.md",
+        "travel_policy.md",
+        "expense_policy.md"
+      ],
+      "precision": 0.4,
+      "recall": 1.0,
+      "rr": 1.0,
+      "hit": 1.0,
+      "ndcg": 0.8772153153380493,
+      "latency_ms": 3.54
+    },
+    {
+      "id": "q06",
+      "category": "factual",
+      "mode": "keyword",
+      "retrieved": [
+        "expense_policy.md",
+        "expense_policy.md",
+        "information_security_policy.md",
+        "incident_response_runbook.md",
+        "onboarding_guide.md"
+      ],
+      "precision": 0.4,
+      "recall": 1.0,
+      "rr": 1.0,
+      "hit": 1.0,
+      "ndcg": 1.0,
+      "latency_ms": 3.58
+    },
+    {
+      "id": "q07",
+      "category": "factual",
+      "mode": "keyword",
+      "retrieved": [
+        "expense_policy.md",
+        "expense_policy.md",
+        "employee_handbook.md",
+        "code_review_guidelines.md",
+        "information_security_policy.md"
+      ],
+      "precision": 0.4,
+      "recall": 1.0,
+      "rr": 1.0,
+      "hit": 1.0,
+      "ndcg": 1.0,
+      "latency_ms": 3.46
+    },
+    {
+      "id": "q08",
+      "category": "factual",
+      "mode": "keyword",
+      "retrieved": [
+        "information_security_policy.md",
+        "it_support_faq.txt",
+        "onboarding_guide.md"
+      ],
+      "precision": 0.2,
+      "recall": 1.0,
+      "rr": 1.0,
+      "hit": 1.0,
+      "ndcg": 0.46927872602275644,
+      "latency_ms": 3.56
+    },
+    {
+      "id": "q09",
+      "category": "factual",
+      "mode": "keyword",
+      "retrieved": [
+        "information_security_policy.md",
+        "information_security_policy.md",
+        "onboarding_guide.md",
+        "employee_handbook.md",
+        "expense_policy.md"
+      ],
+      "precision": 0.4,
+      "recall": 1.0,
+      "rr": 1.0,
+      "hit": 1.0,
+      "ndcg": 0.7653606369886217,
+      "latency_ms": 3.74
+    },
+    {
+      "id": "q10",
+      "category": "factual",
+      "mode": "keyword",
+      "retrieved": [
+        "information_security_policy.md",
+        "incident_response_runbook.md",
+        "incident_response_runbook.md",
+        "data_retention_policy.md",
+        "data_retention_policy.md"
+      ],
+      "precision": 0.2,
+      "recall": 1.0,
+      "rr": 1.0,
+      "hit": 1.0,
+      "ndcg": 0.46927872602275644,
+      "latency_ms": 3.39
+    },
+    {
+      "id": "q11",
+      "category": "factual",
+      "mode": "keyword",
+      "retrieved": [
+        "incident_response_runbook.md",
+        "incident_response_runbook.md",
+        "information_security_policy.md",
+        "onboarding_guide.md",
+        "information_security_policy.md"
+      ],
+      "precision": 0.4,
+      "recall": 1.0,
+      "rr": 1.0,
+      "hit": 1.0,
+      "ndcg": 0.7653606369886217,
+      "latency_ms": 3.48
+    },
+    {
+      "id": "q12",
+      "category": "factual",
+      "mode": "keyword",
+      "retrieved": [
+        "incident_response_runbook.md",
+        "incident_response_runbook.md",
+        "information_security_policy.md",
+        "information_security_policy.md",
+        "code_review_guidelines.md"
+      ],
+      "precision": 0.4,
+      "recall": 1.0,
+      "rr": 1.0,
+      "hit": 1.0,
+      "ndcg": 0.7653606369886217,
+      "latency_ms": 3.62
+    },
+    {
+      "id": "q13",
+      "category": "factual",
+      "mode": "keyword",
+      "retrieved": [
+        "onboarding_guide.md",
+        "data_retention_policy.md",
+        "incident_response_runbook.md",
+        "product_pricing_2026.md",
+        "expense_policy.md"
+      ],
+      "precision": 0.2,
+      "recall": 1.0,
+      "rr": 1.0,
+      "hit": 1.0,
+      "ndcg": 0.6131471927654584,
+      "latency_ms": 3.79
+    },
+    {
+      "id": "q14",
+      "category": "factual",
+      "mode": "keyword",
+      "retrieved": [
+        "onboarding_guide.md",
+        "data_retention_policy.md",
+        "code_review_guidelines.md",
+        "information_security_policy.md",
+        "employee_handbook.md"
+      ],
+      "precision": 0.2,
+      "recall": 1.0,
+      "rr": 1.0,
+      "hit": 1.0,
+      "ndcg": 0.6131471927654584,
+      "latency_ms": 3.4
+    },
+    {
+      "id": "q15",
+      "category": "factual",
+      "mode": "keyword",
+      "retrieved": [
+        "it_support_faq.txt",
+        "onboarding_guide.md",
+        "information_security_policy.md",
+        "employee_handbook.md"
+      ],
+      "precision": 0.2,
+      "recall": 1.0,
+      "rr": 1.0,
+      "hit": 1.0,
+      "ndcg": 1.0,
+      "latency_ms": 3.27
+    },
+    {
+      "id": "q16",
+      "category": "factual",
+      "mode": "keyword",
+      "retrieved": [
+        "it_support_faq.txt",
+        "expense_policy.md",
+        "product_pricing_2026.md",
+        "incident_response_runbook.md",
+        "employee_handbook.md"
+      ],
+      "precision": 0.2,
+      "recall": 1.0,
+      "rr": 1.0,
+      "hit": 1.0,
+      "ndcg": 1.0,
+      "latency_ms": 3.41
+    },
+    {
+      "id": "q17",
+      "category": "factual",
+      "mode": "keyword",
+      "retrieved": [
+        "product_pricing_2026.md",
+        "product_pricing_2026.md",
+        "expense_policy.md",
+        "travel_policy.md",
+        "onboarding_guide.md"
+      ],
+      "precision": 0.4,
+      "recall": 1.0,
+      "rr": 1.0,
+      "hit": 1.0,
+      "ndcg": 1.0,
+      "latency_ms": 3.47
+    },
+    {
+      "id": "q18",
+      "category": "factual",
+      "mode": "keyword",
+      "retrieved": [
+        "data_retention_policy.md",
+        "code_review_guidelines.md",
+        "information_security_policy.md",
+        "employee_handbook.md"
+      ],
+      "precision": 0.2,
+      "recall": 1.0,
+      "rr": 1.0,
+      "hit": 1.0,
+      "ndcg": 0.6131471927654584,
+      "latency_ms": 3.24
+    },
+    {
+      "id": "q19",
+      "category": "factual",
+      "mode": "keyword",
+      "retrieved": [
+        "travel_policy.md",
+        "product_pricing_2026.md",
+        "travel_policy.md",
+        "product_pricing_2026.md",
+        "it_support_faq.txt"
+      ],
+      "precision": 0.4,
+      "recall": 1.0,
+      "rr": 1.0,
+      "hit": 1.0,
+      "ndcg": 0.9197207891481876,
+      "latency_ms": 3.62
+    },
+    {
+      "id": "q20",
+      "category": "factual",
+      "mode": "keyword",
+      "retrieved": [
+        "code_review_guidelines.md",
+        "expense_policy.md",
+        "data_retention_policy.md",
+        "employee_handbook.md",
+        "it_support_faq.txt"
+      ],
+      "precision": 0.2,
+      "recall": 1.0,
+      "rr": 1.0,
+      "hit": 1.0,
+      "ndcg": 0.6131471927654584,
+      "latency_ms": 3.69
+    },
+    {
+      "id": "p01",
+      "category": "paraphrase",
+      "mode": "keyword",
+      "retrieved": [
+        "product_pricing_2026.md",
+        "it_support_faq.txt",
+        "employee_handbook.md",
+        "employee_handbook.md",
+        "product_pricing_2026.md"
+      ],
+      "precision": 0.4,
+      "recall": 1.0,
+      "rr": 0.3333333333333333,
+      "hit": 1.0,
+      "ndcg": 0.4367467095119258,
+      "latency_ms": 3.56
+    },
+    {
+      "id": "p02",
+      "category": "paraphrase",
+      "mode": "keyword",
+      "retrieved": [
+        "onboarding_guide.md",
+        "employee_handbook.md",
+        "onboarding_guide.md",
+        "expense_policy.md",
+        "employee_handbook.md"
+      ],
+      "precision": 0.4,
+      "recall": 1.0,
+      "rr": 0.5,
+      "hit": 1.0,
+      "ndcg": 0.4776237035032179,
+      "latency_ms": 3.93
+    },
+    {
+      "id": "p03",
+      "category": "paraphrase",
+      "mode": "keyword",
+      "retrieved": [
+        "information_security_policy.md",
+        "it_support_faq.txt"
+      ],
+      "precision": 0.2,
+      "recall": 1.0,
+      "rr": 1.0,
+      "hit": 1.0,
+      "ndcg": 0.46927872602275644,
+      "latency_ms": 3.34
+    },
+    {
+      "id": "p04",
+      "category": "paraphrase",
+      "mode": "keyword",
+      "retrieved": [
+        "incident_response_runbook.md",
+        "code_review_guidelines.md",
+        "information_security_policy.md",
+        "expense_policy.md",
+        "data_retention_policy.md"
+      ],
+      "precision": 0.2,
+      "recall": 1.0,
+      "rr": 1.0,
+      "hit": 1.0,
+      "ndcg": 0.46927872602275644,
+      "latency_ms": 3.44
+    },
+    {
+      "id": "p05",
+      "category": "paraphrase",
+      "mode": "keyword",
+      "retrieved": [
+        "data_retention_policy.md",
+        "code_review_guidelines.md",
+        "information_security_policy.md",
+        "travel_policy.md",
+        "employee_handbook.md"
+      ],
+      "precision": 0.2,
+      "recall": 1.0,
+      "rr": 1.0,
+      "hit": 1.0,
+      "ndcg": 0.6131471927654584,
+      "latency_ms": 3.52
+    },
+    {
+      "id": "p06",
+      "category": "paraphrase",
+      "mode": "keyword",
+      "retrieved": [
+        "employee_handbook.md",
+        "employee_handbook.md"
+      ],
+      "precision": 0.4,
+      "recall": 1.0,
+      "rr": 1.0,
+      "hit": 1.0,
+      "ndcg": 0.7653606369886217,
+      "latency_ms": 3.23
+    },
+    {
+      "id": "m01",
+      "category": "multi_doc",
+      "mode": "keyword",
+      "retrieved": [
+        "expense_policy.md",
+        "expense_policy.md",
+        "onboarding_guide.md",
+        "travel_policy.md",
+        "code_review_guidelines.md"
+      ],
+      "precision": 0.4,
+      "recall": 1.0,
+      "rr": 1.0,
+      "hit": 1.0,
+      "ndcg": 1.0,
+      "latency_ms": 3.44
+    },
+    {
+      "id": "m02",
+      "category": "multi_doc",
+      "mode": "keyword",
+      "retrieved": [
+        "onboarding_guide.md",
+        "information_security_policy.md",
+        "code_review_guidelines.md",
+        "employee_handbook.md",
+        "onboarding_guide.md"
+      ],
+      "precision": 0.6,
+      "recall": 1.0,
+      "rr": 1.0,
+      "hit": 1.0,
+      "ndcg": 0.6843515475204855,
+      "latency_ms": 3.75
+    },
+    {
+      "id": "m03",
+      "category": "multi_doc",
+      "mode": "keyword",
+      "retrieved": [
+        "travel_policy.md",
+        "expense_policy.md",
+        "travel_policy.md",
+        "employee_handbook.md",
+        "product_pricing_2026.md"
+      ],
+      "precision": 0.6,
+      "recall": 1.0,
+      "rr": 1.0,
+      "hit": 1.0,
+      "ndcg": 0.8318724637288826,
+      "latency_ms": 3.48
+    },
+    {
+      "id": "q01",
+      "category": "factual",
+      "mode": "hybrid",
+      "retrieved": [
+        "employee_handbook.md",
+        "employee_handbook.md",
+        "expense_policy.md",
+        "expense_policy.md",
+        "product_pricing_2026.md"
+      ],
+      "precision": 0.4,
+      "recall": 1.0,
+      "rr": 1.0,
+      "hit": 1.0,
+      "ndcg": 0.7653606369886217,
+      "latency_ms": 6.07
+    },
+    {
+      "id": "q02",
+      "category": "factual",
+      "mode": "hybrid",
+      "retrieved": [
+        "employee_handbook.md",
+        "expense_policy.md",
+        "data_retention_policy.md",
+        "employee_handbook.md",
+        "employee_handbook.md"
+      ],
+      "precision": 0.6,
+      "recall": 1.0,
+      "rr": 1.0,
+      "hit": 1.0,
+      "ndcg": 0.8529278650606567,
+      "latency_ms": 5.95
+    },
+    {
+      "id": "q03",
+      "category": "factual",
+      "mode": "hybrid",
+      "retrieved": [
+        "employee_handbook.md",
+        "expense_policy.md",
+        "onboarding_guide.md",
+        "onboarding_guide.md",
+        "it_support_faq.txt"
+      ],
+      "precision": 0.2,
+      "recall": 1.0,
+      "rr": 1.0,
+      "hit": 1.0,
+      "ndcg": 0.46927872602275644,
+      "latency_ms": 5.67
+    },
+    {
+      "id": "q04",
+      "category": "factual",
+      "mode": "hybrid",
+      "retrieved": [
+        "employee_handbook.md",
+        "employee_handbook.md",
+        "expense_policy.md",
+        "expense_policy.md",
+        "product_pricing_2026.md"
+      ],
+      "precision": 0.4,
+      "recall": 1.0,
+      "rr": 1.0,
+      "hit": 1.0,
+      "ndcg": 0.7653606369886217,
+      "latency_ms": 6.34
+    },
+    {
+      "id": "q05",
+      "category": "factual",
+      "mode": "hybrid",
+      "retrieved": [
+        "expense_policy.md",
+        "expense_policy.md",
+        "travel_policy.md",
+        "travel_policy.md",
+        "it_support_faq.txt"
+      ],
+      "precision": 0.4,
+      "recall": 1.0,
+      "rr": 1.0,
+      "hit": 1.0,
+      "ndcg": 1.0,
+      "latency_ms": 5.52
+    },
+    {
+      "id": "q06",
+      "category": "factual",
+      "mode": "hybrid",
+      "retrieved": [
+        "expense_policy.md",
+        "information_security_policy.md",
+        "expense_policy.md",
+        "incident_response_runbook.md",
+        "incident_response_runbook.md"
+      ],
+      "precision": 0.4,
+      "recall": 1.0,
+      "rr": 1.0,
+      "hit": 1.0,
+      "ndcg": 0.9197207891481876,
+      "latency_ms": 5.95
+    },
+    {
+      "id": "q07",
+      "category": "factual",
+      "mode": "hybrid",
+      "retrieved": [
+        "expense_policy.md",
+        "expense_policy.md",
+        "employee_handbook.md",
+        "travel_policy.md",
+        "information_security_policy.md"
+      ],
+      "precision": 0.4,
+      "recall": 1.0,
+      "rr": 1.0,
+      "hit": 1.0,
+      "ndcg": 1.0,
+      "latency_ms": 5.74
+    },
+    {
+      "id": "q08",
+      "category": "factual",
+      "mode": "hybrid",
+      "retrieved": [
+        "information_security_policy.md",
+        "onboarding_guide.md",
+        "it_support_faq.txt",
+        "employee_handbook.md",
+        "employee_handbook.md"
+      ],
+      "precision": 0.2,
+      "recall": 1.0,
+      "rr": 1.0,
+      "hit": 1.0,
+      "ndcg": 0.46927872602275644,
+      "latency_ms": 5.26
+    },
+    {
+      "id": "q09",
+      "category": "factual",
+      "mode": "hybrid",
+      "retrieved": [
+        "information_security_policy.md",
+        "information_security_policy.md",
+        "employee_handbook.md",
+        "onboarding_guide.md",
+        "code_review_guidelines.md"
+      ],
+      "precision": 0.4,
+      "recall": 1.0,
+      "rr": 1.0,
+      "hit": 1.0,
+      "ndcg": 0.7653606369886217,
+      "latency_ms": 6.15
+    },
+    {
+      "id": "q10",
+      "category": "factual",
+      "mode": "hybrid",
+      "retrieved": [
+        "incident_response_runbook.md",
+        "information_security_policy.md",
+        "data_retention_policy.md",
+        "incident_response_runbook.md",
+        "data_retention_policy.md"
+      ],
+      "precision": 0.2,
+      "recall": 1.0,
+      "rr": 0.5,
+      "hit": 1.0,
+      "ndcg": 0.2960819109658652,
+      "latency_ms": 5.48
+    },
+    {
+      "id": "q11",
+      "category": "factual",
+      "mode": "hybrid",
+      "retrieved": [
+        "incident_response_runbook.md",
+        "incident_response_runbook.md",
+        "information_security_policy.md",
+        "information_security_policy.md",
+        "travel_policy.md"
+      ],
+      "precision": 0.4,
+      "recall": 1.0,
+      "rr": 1.0,
+      "hit": 1.0,
+      "ndcg": 0.7653606369886217,
+      "latency_ms": 5.8
+    },
+    {
+      "id": "q12",
+      "category": "factual",
+      "mode": "hybrid",
+      "retrieved": [
+        "incident_response_runbook.md",
+        "incident_response_runbook.md",
+        "information_security_policy.md",
+        "information_security_policy.md",
+        "incident_response_runbook.md"
+      ],
+      "precision": 0.6,
+      "recall": 1.0,
+      "rr": 1.0,
+      "hit": 1.0,
+      "ndcg": 0.9469024295259745,
+      "latency_ms": 5.54
+    },
+    {
+      "id": "q13",
+      "category": "factual",
+      "mode": "hybrid",
+      "retrieved": [
+        "onboarding_guide.md",
+        "product_pricing_2026.md",
+        "incident_response_runbook.md",
+        "expense_policy.md",
+        "incident_response_runbook.md"
+      ],
+      "precision": 0.2,
+      "recall": 1.0,
+      "rr": 1.0,
+      "hit": 1.0,
+      "ndcg": 0.6131471927654584,
+      "latency_ms": 5.81
+    },
+    {
+      "id": "q14",
+      "category": "factual",
+      "mode": "hybrid",
+      "retrieved": [
+        "onboarding_guide.md",
+        "data_retention_policy.md",
+        "code_review_guidelines.md",
+        "information_security_policy.md",
+        "employee_handbook.md"
+      ],
+      "precision": 0.2,
+      "recall": 1.0,
+      "rr": 1.0,
+      "hit": 1.0,
+      "ndcg": 0.6131471927654584,
+      "latency_ms": 5.46
+    },
+    {
+      "id": "q15",
+      "category": "factual",
+      "mode": "hybrid",
+      "retrieved": [
+        "it_support_faq.txt",
+        "information_security_policy.md",
+        "incident_response_runbook.md",
+        "onboarding_guide.md",
+        "data_retention_policy.md"
+      ],
+      "precision": 0.2,
+      "recall": 1.0,
+      "rr": 1.0,
+      "hit": 1.0,
+      "ndcg": 1.0,
+      "latency_ms": 5.4
+    },
+    {
+      "id": "q16",
+      "category": "factual",
+      "mode": "hybrid",
+      "retrieved": [
+        "it_support_faq.txt",
+        "product_pricing_2026.md",
+        "incident_response_runbook.md",
+        "expense_policy.md",
+        "data_retention_policy.md"
+      ],
+      "precision": 0.2,
+      "recall": 1.0,
+      "rr": 1.0,
+      "hit": 1.0,
+      "ndcg": 1.0,
+      "latency_ms": 5.41
+    },
+    {
+      "id": "q17",
+      "category": "factual",
+      "mode": "hybrid",
+      "retrieved": [
+        "product_pricing_2026.md",
+        "travel_policy.md",
+        "onboarding_guide.md",
+        "expense_policy.md",
+        "product_pricing_2026.md"
+      ],
+      "precision": 0.4,
+      "recall": 1.0,
+      "rr": 1.0,
+      "hit": 1.0,
+      "ndcg": 0.8503449055347546,
+      "latency_ms": 5.57
+    },
+    {
+      "id": "q18",
+      "category": "factual",
+      "mode": "hybrid",
+      "retrieved": [
+        "data_retention_policy.md",
+        "code_review_guidelines.md",
+        "employee_handbook.md",
+        "information_security_policy.md",
+        "information_security_policy.md"
+      ],
+      "precision": 0.2,
+      "recall": 1.0,
+      "rr": 1.0,
+      "hit": 1.0,
+      "ndcg": 0.6131471927654584,
+      "latency_ms": 5.58
+    },
+    {
+      "id": "q19",
+      "category": "factual",
+      "mode": "hybrid",
+      "retrieved": [
+        "travel_policy.md",
+        "travel_policy.md",
+        "product_pricing_2026.md",
+        "product_pricing_2026.md",
+        "code_review_guidelines.md"
+      ],
+      "precision": 0.4,
+      "recall": 1.0,
+      "rr": 1.0,
+      "hit": 1.0,
+      "ndcg": 1.0,
+      "latency_ms": 5.57
+    },
+    {
+      "id": "q20",
+      "category": "factual",
+      "mode": "hybrid",
+      "retrieved": [
+        "code_review_guidelines.md",
+        "expense_policy.md",
+        "data_retention_policy.md",
+        "it_support_faq.txt",
+        "product_pricing_2026.md"
+      ],
+      "precision": 0.2,
+      "recall": 1.0,
+      "rr": 1.0,
+      "hit": 1.0,
+      "ndcg": 0.6131471927654584,
+      "latency_ms": 5.67
+    },
+    {
+      "id": "p01",
+      "category": "paraphrase",
+      "mode": "hybrid",
+      "retrieved": [
+        "product_pricing_2026.md",
+        "employee_handbook.md",
+        "expense_policy.md",
+        "employee_handbook.md",
+        "product_pricing_2026.md"
+      ],
+      "precision": 0.4,
+      "recall": 1.0,
+      "rr": 0.5,
+      "hit": 1.0,
+      "ndcg": 0.49818925746641285,
+      "latency_ms": 5.39
+    },
+    {
+      "id": "p02",
+      "category": "paraphrase",
+      "mode": "hybrid",
+      "retrieved": [
+        "employee_handbook.md",
+        "it_support_faq.txt",
+        "onboarding_guide.md",
+        "employee_handbook.md",
+        "data_retention_policy.md"
+      ],
+      "precision": 0.4,
+      "recall": 1.0,
+      "rr": 1.0,
+      "hit": 1.0,
+      "ndcg": 0.6713860725233041,
+      "latency_ms": 5.54
+    },
+    {
+      "id": "p03",
+      "category": "paraphrase",
+      "mode": "hybrid",
+      "retrieved": [
+        "information_security_policy.md",
+        "it_support_faq.txt",
+        "data_retention_policy.md",
+        "expense_policy.md",
+        "code_review_guidelines.md"
+      ],
+      "precision": 0.2,
+      "recall": 1.0,
+      "rr": 1.0,
+      "hit": 1.0,
+      "ndcg": 0.46927872602275644,
+      "latency_ms": 5.73
+    },
+    {
+      "id": "p04",
+      "category": "paraphrase",
+      "mode": "hybrid",
+      "retrieved": [
+        "information_security_policy.md",
+        "expense_policy.md",
+        "data_retention_policy.md",
+        "code_review_guidelines.md",
+        "incident_response_runbook.md"
+      ],
+      "precision": 0.2,
+      "recall": 1.0,
+      "rr": 0.2,
+      "hit": 1.0,
+      "ndcg": 0.18154179253735267,
+      "latency_ms": 6.04
+    },
+    {
+      "id": "p05",
+      "category": "paraphrase",
+      "mode": "hybrid",
+      "retrieved": [
+        "data_retention_policy.md",
+        "information_security_policy.md",
+        "code_review_guidelines.md",
+        "travel_policy.md",
+        "employee_handbook.md"
+      ],
+      "precision": 0.2,
+      "recall": 1.0,
+      "rr": 1.0,
+      "hit": 1.0,
+      "ndcg": 0.6131471927654584,
+      "latency_ms": 6.28
+    },
+    {
+      "id": "p06",
+      "category": "paraphrase",
+      "mode": "hybrid",
+      "retrieved": [
+        "employee_handbook.md",
+        "employee_handbook.md",
+        "expense_policy.md",
+        "travel_policy.md",
+        "data_retention_policy.md"
+      ],
+      "precision": 0.4,
+      "recall": 1.0,
+      "rr": 1.0,
+      "hit": 1.0,
+      "ndcg": 0.7653606369886217,
+      "latency_ms": 5.41
+    },
+    {
+      "id": "m01",
+      "category": "multi_doc",
+      "mode": "hybrid",
+      "retrieved": [
+        "expense_policy.md",
+        "onboarding_guide.md",
+        "expense_policy.md",
+        "code_review_guidelines.md",
+        "incident_response_runbook.md"
+      ],
+      "precision": 0.4,
+      "recall": 1.0,
+      "rr": 1.0,
+      "hit": 1.0,
+      "ndcg": 0.9197207891481876,
+      "latency_ms": 5.53
+    },
+    {
+      "id": "m02",
+      "category": "multi_doc",
+      "mode": "hybrid",
+      "retrieved": [
+        "information_security_policy.md",
+        "onboarding_guide.md",
+        "code_review_guidelines.md",
+        "onboarding_guide.md",
+        "employee_handbook.md"
+      ],
+      "precision": 0.6,
+      "recall": 1.0,
+      "rr": 1.0,
+      "hit": 1.0,
+      "ndcg": 0.6992148198508501,
+      "latency_ms": 5.81
+    },
+    {
+      "id": "m03",
+      "category": "multi_doc",
+      "mode": "hybrid",
+      "retrieved": [
+        "travel_policy.md",
+        "expense_policy.md",
+        "travel_policy.md",
+        "product_pricing_2026.md",
+        "incident_response_runbook.md"
+      ],
+      "precision": 0.6,
+      "recall": 1.0,
+      "rr": 1.0,
+      "hit": 1.0,
+      "ndcg": 0.8318724637288826,
+      "latency_ms": 5.7
+    },
+    {
+      "id": "q01",
+      "category": "factual",
+      "mode": "hybrid+rerank",
+      "retrieved": [
+        "employee_handbook.md",
+        "employee_handbook.md",
+        "expense_policy.md",
+        "expense_policy.md",
+        "travel_policy.md"
+      ],
+      "precision": 0.4,
+      "recall": 1.0,
+      "rr": 1.0,
+      "hit": 1.0,
+      "ndcg": 0.7653606369886217,
+      "latency_ms": 6.98
+    },
+    {
+      "id": "q02",
+      "category": "factual",
+      "mode": "hybrid+rerank",
+      "retrieved": [
+        "employee_handbook.md",
+        "expense_policy.md",
+        "employee_handbook.md",
+        "data_retention_policy.md",
+        "employee_handbook.md"
+      ],
+      "precision": 0.6,
+      "recall": 1.0,
+      "rr": 1.0,
+      "hit": 1.0,
+      "ndcg": 0.8854598815714874,
+      "latency_ms": 7.12
+    },
+    {
+      "id": "q03",
+      "category": "factual",
+      "mode": "hybrid+rerank",
+      "retrieved": [
+        "employee_handbook.md",
+        "expense_policy.md",
+        "onboarding_guide.md",
+        "onboarding_guide.md",
+        "it_support_faq.txt"
+      ],
+      "precision": 0.2,
+      "recall": 1.0,
+      "rr": 1.0,
+      "hit": 1.0,
+      "ndcg": 0.46927872602275644,
+      "latency_ms": 6.38
+    },
+    {
+      "id": "q04",
+      "category": "factual",
+      "mode": "hybrid+rerank",
+      "retrieved": [
+        "employee_handbook.md",
+        "employee_handbook.md",
+        "expense_policy.md",
+        "expense_policy.md",
+        "travel_policy.md"
+      ],
+      "precision": 0.4,
+      "recall": 1.0,
+      "rr": 1.0,
+      "hit": 1.0,
+      "ndcg": 0.7653606369886217,
+      "latency_ms": 6.8
+    },
+    {
+      "id": "q05",
+      "category": "factual",
+      "mode": "hybrid+rerank",
+      "retrieved": [
+        "expense_policy.md",
+        "expense_policy.md",
+        "travel_policy.md",
+        "travel_policy.md",
+        "it_support_faq.txt"
+      ],
+      "precision": 0.4,
+      "recall": 1.0,
+      "rr": 1.0,
+      "hit": 1.0,
+      "ndcg": 1.0,
+      "latency_ms": 6.1
+    },
+    {
+      "id": "q06",
+      "category": "factual",
+      "mode": "hybrid+rerank",
+      "retrieved": [
+        "expense_policy.md",
+        "expense_policy.md",
+        "information_security_policy.md",
+        "incident_response_runbook.md",
+        "incident_response_runbook.md"
+      ],
+      "precision": 0.4,
+      "recall": 1.0,
+      "rr": 1.0,
+      "hit": 1.0,
+      "ndcg": 1.0,
+      "latency_ms": 6.77
+    },
+    {
+      "id": "q07",
+      "category": "factual",
+      "mode": "hybrid+rerank",
+      "retrieved": [
+        "expense_policy.md",
+        "expense_policy.md",
+        "travel_policy.md",
+        "product_pricing_2026.md",
+        "employee_handbook.md"
+      ],
+      "precision": 0.4,
+      "recall": 1.0,
+      "rr": 1.0,
+      "hit": 1.0,
+      "ndcg": 1.0,
+      "latency_ms": 6.73
+    },
+    {
+      "id": "q08",
+      "category": "factual",
+      "mode": "hybrid+rerank",
+      "retrieved": [
+        "information_security_policy.md",
+        "onboarding_guide.md",
+        "it_support_faq.txt",
+        "employee_handbook.md",
+        "employee_handbook.md"
+      ],
+      "precision": 0.2,
+      "recall": 1.0,
+      "rr": 1.0,
+      "hit": 1.0,
+      "ndcg": 0.46927872602275644,
+      "latency_ms": 5.84
+    },
+    {
+      "id": "q09",
+      "category": "factual",
+      "mode": "hybrid+rerank",
+      "retrieved": [
+        "information_security_policy.md",
+        "information_security_policy.md",
+        "employee_handbook.md",
+        "onboarding_guide.md",
+        "it_support_faq.txt"
+      ],
+      "precision": 0.4,
+      "recall": 1.0,
+      "rr": 1.0,
+      "hit": 1.0,
+      "ndcg": 0.7653606369886217,
+      "latency_ms": 6.54
+    },
+    {
+      "id": "q10",
+      "category": "factual",
+      "mode": "hybrid+rerank",
+      "retrieved": [
+        "information_security_policy.md",
+        "incident_response_runbook.md",
+        "data_retention_policy.md",
+        "incident_response_runbook.md",
+        "data_retention_policy.md"
+      ],
+      "precision": 0.2,
+      "recall": 1.0,
+      "rr": 1.0,
+      "hit": 1.0,
+      "ndcg": 0.46927872602275644,
+      "latency_ms": 6.61
+    },
+    {
+      "id": "q11",
+      "category": "factual",
+      "mode": "hybrid+rerank",
+      "retrieved": [
+        "incident_response_runbook.md",
+        "incident_response_runbook.md",
+        "information_security_policy.md",
+        "information_security_policy.md",
+        "travel_policy.md"
+      ],
+      "precision": 0.4,
+      "recall": 1.0,
+      "rr": 1.0,
+      "hit": 1.0,
+      "ndcg": 0.7653606369886217,
+      "latency_ms": 6.52
+    },
+    {
+      "id": "q12",
+      "category": "factual",
+      "mode": "hybrid+rerank",
+      "retrieved": [
+        "incident_response_runbook.md",
+        "incident_response_runbook.md",
+        "information_security_policy.md",
+        "information_security_policy.md",
+        "incident_response_runbook.md"
+      ],
+      "precision": 0.6,
+      "recall": 1.0,
+      "rr": 1.0,
+      "hit": 1.0,
+      "ndcg": 0.9469024295259745,
+      "latency_ms": 6.27
+    },
+    {
+      "id": "q13",
+      "category": "factual",
+      "mode": "hybrid+rerank",
+      "retrieved": [
+        "onboarding_guide.md",
+        "expense_policy.md",
+        "product_pricing_2026.md",
+        "incident_response_runbook.md",
+        "incident_response_runbook.md"
+      ],
+      "precision": 0.2,
+      "recall": 1.0,
+      "rr": 1.0,
+      "hit": 1.0,
+      "ndcg": 0.6131471927654584,
+      "latency_ms": 6.68
+    },
+    {
+      "id": "q14",
+      "category": "factual",
+      "mode": "hybrid+rerank",
+      "retrieved": [
+        "onboarding_guide.md",
+        "data_retention_policy.md",
+        "code_review_guidelines.md",
+        "information_security_policy.md",
+        "employee_handbook.md"
+      ],
+      "precision": 0.2,
+      "recall": 1.0,
+      "rr": 1.0,
+      "hit": 1.0,
+      "ndcg": 0.6131471927654584,
+      "latency_ms": 6.16
+    },
+    {
+      "id": "q15",
+      "category": "factual",
+      "mode": "hybrid+rerank",
+      "retrieved": [
+        "it_support_faq.txt",
+        "information_security_policy.md",
+        "incident_response_runbook.md",
+        "onboarding_guide.md",
+        "data_retention_policy.md"
+      ],
+      "precision": 0.2,
+      "recall": 1.0,
+      "rr": 1.0,
+      "hit": 1.0,
+      "ndcg": 1.0,
+      "latency_ms": 6.21
+    },
+    {
+      "id": "q16",
+      "category": "factual",
+      "mode": "hybrid+rerank",
+      "retrieved": [
+        "it_support_faq.txt",
+        "product_pricing_2026.md",
+        "incident_response_runbook.md",
+        "employee_handbook.md",
+        "expense_policy.md"
+      ],
+      "precision": 0.2,
+      "recall": 1.0,
+      "rr": 1.0,
+      "hit": 1.0,
+      "ndcg": 1.0,
+      "latency_ms": 6.44
+    },
+    {
+      "id": "q17",
+      "category": "factual",
+      "mode": "hybrid+rerank",
+      "retrieved": [
+        "product_pricing_2026.md",
+        "expense_policy.md",
+        "travel_policy.md",
+        "onboarding_guide.md",
+        "product_pricing_2026.md"
+      ],
+      "precision": 0.4,
+      "recall": 1.0,
+      "rr": 1.0,
+      "hit": 1.0,
+      "ndcg": 0.8503449055347546,
+      "latency_ms": 6.2
+    },
+    {
+      "id": "q18",
+      "category": "factual",
+      "mode": "hybrid+rerank",
+      "retrieved": [
+        "data_retention_policy.md",
+        "code_review_guidelines.md",
+        "employee_handbook.md",
+        "information_security_policy.md",
+        "information_security_policy.md"
+      ],
+      "precision": 0.2,
+      "recall": 1.0,
+      "rr": 1.0,
+      "hit": 1.0,
+      "ndcg": 0.6131471927654584,
+      "latency_ms": 6.24
+    },
+    {
+      "id": "q19",
+      "category": "factual",
+      "mode": "hybrid+rerank",
+      "retrieved": [
+        "travel_policy.md",
+        "travel_policy.md",
+        "product_pricing_2026.md",
+        "product_pricing_2026.md",
+        "code_review_guidelines.md"
+      ],
+      "precision": 0.4,
+      "recall": 1.0,
+      "rr": 1.0,
+      "hit": 1.0,
+      "ndcg": 1.0,
+      "latency_ms": 6.32
+    },
+    {
+      "id": "q20",
+      "category": "factual",
+      "mode": "hybrid+rerank",
+      "retrieved": [
+        "code_review_guidelines.md",
+        "expense_policy.md",
+        "data_retention_policy.md",
+        "it_support_faq.txt",
+        "product_pricing_2026.md"
+      ],
+      "precision": 0.2,
+      "recall": 1.0,
+      "rr": 1.0,
+      "hit": 1.0,
+      "ndcg": 0.6131471927654584,
+      "latency_ms": 6.52
+    },
+    {
+      "id": "p01",
+      "category": "paraphrase",
+      "mode": "hybrid+rerank",
+      "retrieved": [
+        "employee_handbook.md",
+        "product_pricing_2026.md",
+        "it_support_faq.txt",
+        "incident_response_runbook.md",
+        "expense_policy.md"
+      ],
+      "precision": 0.2,
+      "recall": 1.0,
+      "rr": 1.0,
+      "hit": 1.0,
+      "ndcg": 0.46927872602275644,
+      "latency_ms": 6.48
+    },
+    {
+      "id": "p02",
+      "category": "paraphrase",
+      "mode": "hybrid+rerank",
+      "retrieved": [
+        "employee_handbook.md",
+        "it_support_faq.txt",
+        "onboarding_guide.md",
+        "employee_handbook.md",
+        "data_retention_policy.md"
+      ],
+      "precision": 0.4,
+      "recall": 1.0,
+      "rr": 1.0,
+      "hit": 1.0,
+      "ndcg": 0.6713860725233041,
+      "latency_ms": 6.67
+    },
+    {
+      "id": "p03",
+      "category": "paraphrase",
+      "mode": "hybrid+rerank",
+      "retrieved": [
+        "information_security_policy.md",
+        "code_review_guidelines.md",
+        "it_support_faq.txt",
+        "data_retention_policy.md",
+        "expense_policy.md"
+      ],
+      "precision": 0.2,
+      "recall": 1.0,
+      "rr": 1.0,
+      "hit": 1.0,
+      "ndcg": 0.46927872602275644,
+      "latency_ms": 6.67
+    },
+    {
+      "id": "p04",
+      "category": "paraphrase",
+      "mode": "hybrid+rerank",
+      "retrieved": [
+        "information_security_policy.md",
+        "expense_policy.md",
+        "data_retention_policy.md",
+        "data_retention_policy.md",
+        "it_support_faq.txt"
+      ],
+      "precision": 0.0,
+      "recall": 0.0,
+      "rr": 0.0,
+      "hit": 0.0,
+      "ndcg": 0.0,
+      "latency_ms": 6.25
+    },
+    {
+      "id": "p05",
+      "category": "paraphrase",
+      "mode": "hybrid+rerank",
+      "retrieved": [
+        "data_retention_policy.md",
+        "information_security_policy.md",
+        "code_review_guidelines.md",
+        "travel_policy.md",
+        "employee_handbook.md"
+      ],
+      "precision": 0.2,
+      "recall": 1.0,
+      "rr": 1.0,
+      "hit": 1.0,
+      "ndcg": 0.6131471927654584,
+      "latency_ms": 6.27
+    },
+    {
+      "id": "p06",
+      "category": "paraphrase",
+      "mode": "hybrid+rerank",
+      "retrieved": [
+        "employee_handbook.md",
+        "employee_handbook.md",
+        "data_retention_policy.md",
+        "expense_policy.md",
+        "travel_policy.md"
+      ],
+      "precision": 0.4,
+      "recall": 1.0,
+      "rr": 1.0,
+      "hit": 1.0,
+      "ndcg": 0.7653606369886217,
+      "latency_ms": 6.21
+    },
+    {
+      "id": "m01",
+      "category": "multi_doc",
+      "mode": "hybrid+rerank",
+      "retrieved": [
+        "expense_policy.md",
+        "onboarding_guide.md",
+        "expense_policy.md",
+        "incident_response_runbook.md",
+        "travel_policy.md"
+      ],
+      "precision": 0.4,
+      "recall": 1.0,
+      "rr": 1.0,
+      "hit": 1.0,
+      "ndcg": 0.9197207891481876,
+      "latency_ms": 6.79
+    },
+    {
+      "id": "m02",
+      "category": "multi_doc",
+      "mode": "hybrid+rerank",
+      "retrieved": [
+        "onboarding_guide.md",
+        "information_security_policy.md",
+        "onboarding_guide.md",
+        "employee_handbook.md",
+        "code_review_guidelines.md"
+      ],
+      "precision": 0.6,
+      "recall": 1.0,
+      "rr": 1.0,
+      "hit": 1.0,
+      "ndcg": 0.7227265726449519,
+      "latency_ms": 6.49
+    },
+    {
+      "id": "m03",
+      "category": "multi_doc",
+      "mode": "hybrid+rerank",
+      "retrieved": [
+        "travel_policy.md",
+        "expense_policy.md",
+        "travel_policy.md",
+        "product_pricing_2026.md",
+        "incident_response_runbook.md"
+      ],
+      "precision": 0.6,
+      "recall": 1.0,
+      "rr": 1.0,
+      "hit": 1.0,
+      "ndcg": 0.8318724637288826,
+      "latency_ms": 6.67
+    }
+  ],
+  "answer_rows": [
+    {
+      "id": "q01",
+      "category": "factual",
+      "answerable": true,
+      "insufficient_evidence": false,
+      "cited_documents": [
+        "employee_handbook.md"
+      ],
+      "citation_precision": 1.0,
+      "answer": "Full-time employees receive 25 vacation days per calendar year, plus public holidays of their country of employment. [S1]",
+      "latency_ms": 7.22,
+      "prompt_tokens": 4023,
+      "completion_tokens": 379,
+      "embedding_tokens": 0,
+      "cost_usd": 0.0,
+      "faithfulness": null,
+      "answer_relevancy": null,
+      "flags": []
+    },
+    {
+      "id": "q02",
+      "category": "factual",
+      "answerable": true,
+      "insufficient_evidence": false,
+      "cited_documents": [
+        "employee_handbook.md"
+      ],
+      "citation_precision": 1.0,
+      "answer": "Up to 5 unused vacation days can be carried over to the next calendar year. [S1] Carried-over days expire on March 31 of the following year if they are not taken. [S1] Full-time employees receive 25 vacation days per calendar year, plus public holidays of their country of employment. [S1]",
+      "latency_ms": 7.73,
+      "prompt_tokens": 3800,
+      "completion_tokens": 408,
+      "embedding_tokens": 0,
+      "cost_usd": 0.0,
+      "faithfulness": null,
+      "answer_relevancy": null,
+      "flags": []
+    },
+    {
+      "id": "q03",
+      "category": "factual",
+      "answerable": true,
+      "insufficient_evidence": false,
+      "cited_documents": [
+        "employee_handbook.md"
+      ],
+      "citation_precision": 1.0,
+      "answer": "A medical certificate is required from the fourth consecutive day of sick leave. [S1]",
+      "latency_ms": 6.92,
+      "prompt_tokens": 4098,
+      "completion_tokens": 372,
+      "embedding_tokens": 0,
+      "cost_usd": 0.0,
+      "faithfulness": null,
+      "answer_relevancy": null,
+      "flags": []
+    },
+    {
+      "id": "q04",
+      "category": "factual",
+      "answerable": true,
+      "insufficient_evidence": false,
+      "cited_documents": [
+        "employee_handbook.md",
+        "employee_handbook.md"
+      ],
+      "citation_precision": 1.0,
+      "answer": "Employees may work remotely up to three days per week. [S1] Remote work is only allowed from the country of employment; working from another country for more than 10 working days per year requires prior approval from HR because of tax and legal implications. [S1] Full-time employees receive 25 vacation days per calendar year, plus public holidays of their country of employment. [S2]",
+      "latency_ms": 7.33,
+      "prompt_tokens": 3885,
+      "completion_tokens": 408,
+      "embedding_tokens": 0,
+      "cost_usd": 0.0,
+      "faithfulness": null,
+      "answer_relevancy": null,
+      "flags": []
+    },
+    {
+      "id": "q05",
+      "category": "factual",
+      "answerable": true,
+      "insufficient_evidence": false,
+      "cited_documents": [
+        "expense_policy.md"
+      ],
+      "citation_precision": 1.0,
+      "answer": "- Meals while travelling: up to 50 USD per day, including tips. [S1]",
+      "latency_ms": 6.77,
+      "prompt_tokens": 3600,
+      "completion_tokens": 313,
+      "embedding_tokens": 0,
+      "cost_usd": 0.0,
+      "faithfulness": null,
+      "answer_relevancy": null,
+      "flags": []
+    },
+    {
+      "id": "q06",
+      "category": "factual",
+      "answerable": true,
+      "insufficient_evidence": false,
+      "cited_documents": [
+        "expense_policy.md",
+        "expense_policy.md",
+        "information_security_policy.md"
+      ],
+      "citation_precision": 0.6666666666666666,
+      "answer": "Expenses must be submitted in the finance portal within 30 days of being incurred. [S1] Personal purchases on the corporate card are not allowed; accidental personal charges must be reported to finance within 5 working days and repaid. [S2] Operating system security updates must be installed within 7 days of release. [S3]",
+      "latency_ms": 6.98,
+      "prompt_tokens": 3816,
+      "completion_tokens": 401,
+      "embedding_tokens": 0,
+      "cost_usd": 0.0,
+      "faithfulness": null,
+      "answer_relevancy": null,
+      "flags": []
+    },
+    {
+      "id": "q07",
+      "category": "factual",
+      "answerable": true,
+      "insufficient_evidence": false,
+      "cited_documents": [
+        "expense_policy.md",
+        "expense_policy.md"
+      ],
+      "citation_precision": 1.0,
+      "answer": "Any single expense above 5,000 USD requires approval from the CFO before it is incurred. [S1] Expenses above 1,000 USD additionally require approval from a director. [S1] Itemised receipts are mandatory for every expense above 25 USD; for smaller amounts a description is sufficient. [S2]",
+      "latency_ms": 6.84,
+      "prompt_tokens": 3786,
+      "completion_tokens": 409,
+      "embedding_tokens": 0,
+      "cost_usd": 0.0,
+      "faithfulness": null,
+      "answer_relevancy": null,
+      "flags": []
+    },
+    {
+      "id": "q08",
+      "category": "factual",
+      "answerable": true,
+      "insufficient_evidence": true,
+      "cited_documents": [],
+      "citation_precision": null,
+      "answer": "The provided sources do not contain enough information to answer.",
+      "latency_ms": 6.74,
+      "prompt_tokens": 3071,
+      "completion_tokens": 257,
+      "embedding_tokens": 0,
+      "cost_usd": 0.0,
+      "faithfulness": null,
+      "answer_relevancy": null,
+      "flags": []
+    },
+    {
+      "id": "q09",
+      "category": "factual",
+      "answerable": true,
+      "insufficient_evidence": false,
+      "cited_documents": [
+        "information_security_policy.md",
+        "information_security_policy.md"
+      ],
+      "citation_precision": 1.0,
+      "answer": "Lost or stolen devices must be reported to the security team within 1 hour by email to security@acme.example or through the IT portal, so the device can be wiped remotely. [S1] Suspicious emails must be reported with the \"Report Phishing\" button in the mail client. [S2] Any suspected security incident must be reported immediately to the security team; reporting in good faith is never penalised. [S2]",
+      "latency_ms": 6.94,
+      "prompt_tokens": 3853,
+      "completion_tokens": 418,
+      "embedding_tokens": 0,
+      "cost_usd": 0.0,
+      "faithfulness": null,
+      "answer_relevancy": null,
+      "flags": []
+    },
+    {
+      "id": "q10",
+      "category": "factual",
+      "answerable": true,
+      "insufficient_evidence": false,
+      "cited_documents": [
+        "information_security_policy.md"
+      ],
+      "citation_precision": 1.0,
+      "answer": "Data is classified into four levels: Public, Internal, Confidential and Restricted. [S1]",
+      "latency_ms": 6.42,
+      "prompt_tokens": 3150,
+      "completion_tokens": 328,
+      "embedding_tokens": 0,
+      "cost_usd": 0.0,
+      "faithfulness": null,
+      "answer_relevancy": null,
+      "flags": []
+    },
+    {
+      "id": "q11",
+      "category": "factual",
+      "answerable": true,
+      "insufficient_evidence": false,
+      "cited_documents": [
+        "incident_response_runbook.md"
+      ],
+      "citation_precision": 1.0,
+      "answer": "For SEV1 incidents the on-call engineer must acknowledge the page within 5 minutes and an incident commander must be assigned within 15 minutes. [S1]",
+      "latency_ms": 6.72,
+      "prompt_tokens": 3729,
+      "completion_tokens": 372,
+      "embedding_tokens": 0,
+      "cost_usd": 0.0,
+      "faithfulness": null,
+      "answer_relevancy": null,
+      "flags": []
+    },
+    {
+      "id": "q12",
+      "category": "factual",
+      "answerable": true,
+      "insufficient_evidence": false,
+      "cited_documents": [
+        "incident_response_runbook.md",
+        "incident_response_runbook.md"
+      ],
+      "citation_precision": 1.0,
+      "answer": "A blameless postmortem is mandatory for every SEV1 and SEV2 incident and must be published within 5 business days. [S1] One person must not hold the incident commander and communications roles at the same time during a SEV1. [S1] For SEV1 incidents the on-call engineer must acknowledge the page within 5 minutes and an incident commander must be assigned within 15 minutes. [S2]",
+      "latency_ms": 6.72,
+      "prompt_tokens": 3504,
+      "completion_tokens": 419,
+      "embedding_tokens": 0,
+      "cost_usd": 0.0,
+      "faithfulness": null,
+      "answer_relevancy": null,
+      "flags": []
+    },
+    {
+      "id": "q13",
+      "category": "factual",
+      "answerable": true,
+      "insufficient_evidence": false,
+      "cited_documents": [
+        "onboarding_guide.md",
+        "expense_policy.md"
+      ],
+      "citation_precision": 0.5,
+      "answer": "Every new hire must complete the security awareness training, the data protection training and the code of conduct training within 14 days of the start date. [S1] Engineers additionally complete the secure coding training within 30 days. [S1] Expenses must be submitted in the finance portal within 30 days of being incurred. [S2]",
+      "latency_ms": 7.15,
+      "prompt_tokens": 3824,
+      "completion_tokens": 412,
+      "embedding_tokens": 0,
+      "cost_usd": 0.0,
+      "faithfulness": null,
+      "answer_relevancy": null,
+      "flags": []
+    },
+    {
+      "id": "q14",
+      "category": "factual",
+      "answerable": true,
+      "insufficient_evidence": false,
+      "cited_documents": [
+        "onboarding_guide.md"
+      ],
+      "citation_precision": 1.0,
+      "answer": "The probation period lasts 6 months. [S1] The notice period during probation is 2 weeks for both parties. [S1]",
+      "latency_ms": 7.18,
+      "prompt_tokens": 3328,
+      "completion_tokens": 338,
+      "embedding_tokens": 0,
+      "cost_usd": 0.0,
+      "faithfulness": null,
+      "answer_relevancy": null,
+      "flags": []
+    },
+    {
+      "id": "q15",
+      "category": "factual",
+      "answerable": true,
+      "insufficient_evidence": false,
+      "cited_documents": [
+        "it_support_faq.txt"
+      ],
+      "citation_precision": 1.0,
+      "answer": "Laptops are replaced every 3 years, or earlier when they are defective and cannot be repaired economically. [S1]",
+      "latency_ms": 6.85,
+      "prompt_tokens": 3192,
+      "completion_tokens": 304,
+      "embedding_tokens": 0,
+      "cost_usd": 0.0,
+      "faithfulness": null,
+      "answer_relevancy": null,
+      "flags": []
+    },
+    {
+      "id": "q16",
+      "category": "factual",
+      "answerable": true,
+      "insufficient_evidence": false,
+      "cited_documents": [
+        "it_support_faq.txt"
+      ],
+      "citation_precision": 1.0,
+      "answer": "Priority 2 tickets receive a response within 4 business hours. [S1] Priority 1 tickets (complete work stoppage) receive a response within 1 hour. [S1] All other tickets receive a response within 2 business days. [S1]",
+      "latency_ms": 7.2,
+      "prompt_tokens": 3920,
+      "completion_tokens": 379,
+      "embedding_tokens": 0,
+      "cost_usd": 0.0,
+      "faithfulness": null,
+      "answer_relevancy": null,
+      "flags": []
+    },
+    {
+      "id": "q17",
+      "category": "factual",
+      "answerable": true,
+      "insufficient_evidence": false,
+      "cited_documents": [
+        "product_pricing_2026.md"
+      ],
+      "citation_precision": 1.0,
+      "answer": "Free trials last 14 days and include all Business plan features. [S1]",
+      "latency_ms": 7.01,
+      "prompt_tokens": 3476,
+      "completion_tokens": 341,
+      "embedding_tokens": 0,
+      "cost_usd": 0.0,
+      "faithfulness": null,
+      "answer_relevancy": null,
+      "flags": []
+    },
+    {
+      "id": "q18",
+      "category": "factual",
+      "answerable": true,
+      "insufficient_evidence": false,
+      "cited_documents": [
+        "data_retention_policy.md"
+      ],
+      "citation_precision": 1.0,
+      "answer": "- Application logs: 90 days. [S1]",
+      "latency_ms": 6.71,
+      "prompt_tokens": 3403,
+      "completion_tokens": 320,
+      "embedding_tokens": 0,
+      "cost_usd": 0.0,
+      "faithfulness": null,
+      "answer_relevancy": null,
+      "flags": []
+    },
+    {
+      "id": "q19",
+      "category": "factual",
+      "answerable": true,
+      "insufficient_evidence": false,
+      "cited_documents": [
+        "travel_policy.md"
+      ],
+      "citation_precision": 1.0,
+      "answer": "Premium economy or business class is allowed for flights longer than 6 hours. [S1] Economy class is the standard for flights shorter than 6 hours. [S1]",
+      "latency_ms": 6.98,
+      "prompt_tokens": 3254,
+      "completion_tokens": 345,
+      "embedding_tokens": 0,
+      "cost_usd": 0.0,
+      "faithfulness": null,
+      "answer_relevancy": null,
+      "flags": []
+    },
+    {
+      "id": "q20",
+      "category": "factual",
+      "answerable": true,
+      "insufficient_evidence": false,
+      "cited_documents": [
+        "code_review_guidelines.md"
+      ],
+      "citation_precision": 1.0,
+      "answer": "Every pull request needs at least two approvals before it can be merged, and one of the approvers must be a code owner of the affected area. [S1]",
+      "latency_ms": 7.09,
+      "prompt_tokens": 3688,
+      "completion_tokens": 358,
+      "embedding_tokens": 0,
+      "cost_usd": 0.0,
+      "faithfulness": null,
+      "answer_relevancy": null,
+      "flags": []
+    },
+    {
+      "id": "p01",
+      "category": "paraphrase",
+      "answerable": true,
+      "insufficient_evidence": false,
+      "cited_documents": [
+        "employee_handbook.md"
+      ],
+      "citation_precision": 1.0,
+      "answer": "Overtime must be agreed with the manager in advance and is compensated with time off in lieu. [S1]",
+      "latency_ms": 6.84,
+      "prompt_tokens": 4048,
+      "completion_tokens": 362,
+      "embedding_tokens": 0,
+      "cost_usd": 0.0,
+      "faithfulness": null,
+      "answer_relevancy": null,
+      "flags": []
+    },
+    {
+      "id": "p02",
+      "category": "paraphrase",
+      "answerable": true,
+      "insufficient_evidence": false,
+      "cited_documents": [
+        "employee_handbook.md"
+      ],
+      "citation_precision": 1.0,
+      "answer": "Employees may work remotely up to three days per week. [S1] Remote work is only allowed from the country of employment; working from another country for more than 10 working days per year requires prior approval from HR because of tax and legal implications. [S1]",
+      "latency_ms": 6.99,
+      "prompt_tokens": 4154,
+      "completion_tokens": 409,
+      "embedding_tokens": 0,
+      "cost_usd": 0.0,
+      "faithfulness": null,
+      "answer_relevancy": null,
+      "flags": []
+    },
+    {
+      "id": "p03",
+      "category": "paraphrase",
+      "answerable": true,
+      "insufficient_evidence": true,
+      "cited_documents": [],
+      "citation_precision": null,
+      "answer": "The provided sources do not contain enough information to answer.",
+      "latency_ms": 6.51,
+      "prompt_tokens": 3195,
+      "completion_tokens": 287,
+      "embedding_tokens": 0,
+      "cost_usd": 0.0,
+      "faithfulness": null,
+      "answer_relevancy": null,
+      "flags": []
+    },
+    {
+      "id": "p04",
+      "category": "paraphrase",
+      "answerable": true,
+      "insufficient_evidence": true,
+      "cited_documents": [],
+      "citation_precision": null,
+      "answer": "The provided sources do not contain enough information to answer.",
+      "latency_ms": 7.25,
+      "prompt_tokens": 3283,
+      "completion_tokens": 287,
+      "embedding_tokens": 0,
+      "cost_usd": 0.0,
+      "faithfulness": null,
+      "answer_relevancy": null,
+      "flags": []
+    },
+    {
+      "id": "p05",
+      "category": "paraphrase",
+      "answerable": true,
+      "insufficient_evidence": true,
+      "cited_documents": [],
+      "citation_precision": null,
+      "answer": "The provided sources do not contain enough information to answer.",
+      "latency_ms": 6.66,
+      "prompt_tokens": 3538,
+      "completion_tokens": 332,
+      "embedding_tokens": 0,
+      "cost_usd": 0.0,
+      "faithfulness": null,
+      "answer_relevancy": null,
+      "flags": []
+    },
+    {
+      "id": "p06",
+      "category": "paraphrase",
+      "answerable": true,
+      "insufficient_evidence": true,
+      "cited_documents": [],
+      "citation_precision": null,
+      "answer": "The provided sources do not contain enough information to answer.",
+      "latency_ms": 7.17,
+      "prompt_tokens": 3499,
+      "completion_tokens": 302,
+      "embedding_tokens": 0,
+      "cost_usd": 0.0,
+      "faithfulness": null,
+      "answer_relevancy": null,
+      "flags": []
+    },
+    {
+      "id": "m01",
+      "category": "multi_doc",
+      "answerable": true,
+      "insufficient_evidence": false,
+      "cited_documents": [
+        "expense_policy.md"
+      ],
+      "citation_precision": 1.0,
+      "answer": "Approved expenses are reimbursed with the next monthly payroll run. [S1] Payroll is processed on the 25th day of each month. [S1] Expenses up to 1,000 USD are approved by the direct manager. [S1]",
+      "latency_ms": 6.93,
+      "prompt_tokens": 3556,
+      "completion_tokens": 361,
+      "embedding_tokens": 0,
+      "cost_usd": 0.0,
+      "faithfulness": null,
+      "answer_relevancy": null,
+      "flags": []
+    },
+    {
+      "id": "m02",
+      "category": "multi_doc",
+      "answerable": true,
+      "insufficient_evidence": false,
+      "cited_documents": [
+        "onboarding_guide.md"
+      ],
+      "citation_precision": 1.0,
+      "answer": "On the first day the new hire activates their accounts, sets up multi-factor authentication and the password manager, and meets their onboarding buddy. [S1]",
+      "latency_ms": 7.43,
+      "prompt_tokens": 3698,
+      "completion_tokens": 370,
+      "embedding_tokens": 0,
+      "cost_usd": 0.0,
+      "faithfulness": null,
+      "answer_relevancy": null,
+      "flags": []
+    },
+    {
+      "id": "m03",
+      "category": "multi_doc",
+      "answerable": true,
+      "insufficient_evidence": true,
+      "cited_documents": [],
+      "citation_precision": null,
+      "answer": "The provided sources do not contain enough information to answer.",
+      "latency_ms": 6.87,
+      "prompt_tokens": 3732,
+      "completion_tokens": 347,
+      "embedding_tokens": 0,
+      "cost_usd": 0.0,
+      "faithfulness": null,
+      "answer_relevancy": null,
+      "flags": []
+    },
+    {
+      "id": "u01",
+      "category": "unanswerable",
+      "answerable": false,
+      "insufficient_evidence": true,
+      "cited_documents": [],
+      "citation_precision": null,
+      "answer": "The provided sources do not contain enough information to answer.",
+      "latency_ms": 7.12,
+      "prompt_tokens": 3876,
+      "completion_tokens": 347,
+      "embedding_tokens": 12,
+      "cost_usd": 0.0,
+      "faithfulness": null,
+      "answer_relevancy": null,
+      "flags": []
+    },
+    {
+      "id": "u02",
+      "category": "unanswerable",
+      "answerable": false,
+      "insufficient_evidence": true,
+      "cited_documents": [],
+      "citation_precision": null,
+      "answer": "The provided sources do not contain enough information to answer.",
+      "latency_ms": 7.83,
+      "prompt_tokens": 3825,
+      "completion_tokens": 332,
+      "embedding_tokens": 11,
+      "cost_usd": 0.0,
+      "faithfulness": null,
+      "answer_relevancy": null,
+      "flags": []
+    },
+    {
+      "id": "u03",
+      "category": "unanswerable",
+      "answerable": false,
+      "insufficient_evidence": true,
+      "cited_documents": [],
+      "citation_precision": null,
+      "answer": "The provided sources do not contain enough information to answer.",
+      "latency_ms": 7.15,
+      "prompt_tokens": 3653,
+      "completion_tokens": 302,
+      "embedding_tokens": 9,
+      "cost_usd": 0.0,
+      "faithfulness": null,
+      "answer_relevancy": null,
+      "flags": []
+    }
+  ]
+}

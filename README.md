@@ -182,8 +182,9 @@ $env:TEST_DATABASE_URL="postgresql+asyncpg://rag:rag@localhost:5433/rag_test"; p
 ```
 
 The test suite uses deterministic adapters and a mocked OpenAI HTTP transport. No test calls
-a paid API. Last local run: **120 passed, 8 skipped** (the integration suite needs a
-database; it runs in CI). See [docs/PROGRESS.md](docs/PROGRESS.md).
+a paid API. Last local run: **128 passed** with `TEST_DATABASE_URL` set (Docker Compose
+Postgres 17 + pgvector 0.8.7). Without a database the 8 integration tests skip. See
+[docs/PROGRESS.md](docs/PROGRESS.md).
 
 ## Evaluation approach
 
@@ -200,8 +201,11 @@ Offline baseline (hashing embedder, extractive generator, measured):
 | keyword | 0.845 | 0.580 | 0.472 |
 | **hybrid (RRF)** | **0.948** | 0.842 | 0.615 |
 
-Abstention on unanswerable questions: 1.00. Citation precision: 0.94. A run with OpenAI
-models and Ragas judges hasn't been executed yet (no key in the build environment). Findings
+Abstention on unanswerable questions: 1.00. Citation precision: 0.96. The same run on
+PostgreSQL + pgvector gives identical semantic numbers, but its full-text search alone
+already reaches recall 1.00, because the in-memory keyword scorer has no stemming or
+stopwords. On this small corpus hybrid doesn't beat a strong keyword baseline. A run with
+OpenAI models and Ragas judges hasn't been executed yet (no key in the build environment). Findings
 and the exact commands are in [docs/EVALUATION.md](docs/EVALUATION.md).
 
 ## Screenshots
@@ -225,9 +229,8 @@ and the exact commands are in [docs/EVALUATION.md](docs/EVALUATION.md).
 ## Known limitations
 
 No OCR for scanned PDFs; PDF tables are extracted as plain text; English full-text
-configuration; citation checks prove attribution, not entailment; the integration suite and
-the Docker stack were not executed in the original build environment (they run in CI). Full
-list in [docs/PROGRESS.md](docs/PROGRESS.md).
+configuration; citation checks prove attribution, not entailment; no run with real OpenAI
+models yet. Full list in [docs/PROGRESS.md](docs/PROGRESS.md).
 
 ## Roadmap
 

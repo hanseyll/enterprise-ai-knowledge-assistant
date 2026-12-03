@@ -12,34 +12,52 @@ Last updated: 2026-12-02. Verified status only: anything not executed is marked 
 | 4. Retrieval | Done | pgvector HNSW semantic search, Postgres FTS keyword search, ACL + metadata filters in SQL, thresholds |
 | 5. RAG | Done | Context packing, versioned prompts, strict structured outputs, citation verification, insufficient-evidence fallback |
 | 6. Advanced RAG | Done | Hybrid RRF fusion, LLM listwise reranking, optional query rewriting |
-| 7. Evaluation | Done (offline) | Dataset (32 q), retrieval + answer metrics, reports, CI gate. **Ragas run with real models not executed** (no API key) |
+| 7. Evaluation | Done (offline) | Dataset (32 q), retrieval + answer metrics, reports, CI gate; offline runs on the in-memory backend and on PostgreSQL + pgvector. **Ragas run with real models not executed** (no API key) |
 | 8. Production | Done | JWT auth, roles, document ACL, rate limiting, request tracing, structured logs with redaction, Prometheus metrics, health checks, cost tracking + usage API |
 | 9. Framework comparison | Done | LangChain LCEL pipeline over the same retriever; comparison doc |
 | 10. Portfolio | Done locally | README, architecture diagrams, 9 ADRs, API docs, learning notes, screenshots, CI workflow. **Not pushed to GitHub** |
 
 ## Test results (last run in the development environment)
 
-Environment: Windows 11, Python 3.14.0, no Docker daemon, no OpenAI key.
+Environment: Windows 11, Python 3.14.0, Docker Desktop 4.49 (engine 28.5.1), no OpenAI key.
 
 ```
-pytest            -> 120 passed, 8 skipped
+pytest            -> 128 passed (with TEST_DATABASE_URL; 120 passed, 8 skipped without)
 ruff check .      -> All checks passed
 ruff format       -> all files formatted
 mypy (strict)     -> Success: no issues found in 54 source files
 ```
 
-- The 8 skipped tests are the PostgreSQL + pgvector integration suite
-  (`tests/integration/test_postgres.py`): schema/HNSW index, cosine ordering, SQL ACL parity
-  with the domain ACL, tsquery injection safety, metadata filters, `SKIP LOCKED` exclusive
-  claims, lease recovery, end-to-end API on Postgres. They skip because `TEST_DATABASE_URL`
-  is not set: Docker Desktop failed to start on the build machine. They run in CI (GitHub
-  Actions `pgvector/pgvector:pg17` service). **They have never been executed yet.**
+- PostgreSQL + pgvector integration suite (`tests/integration/test_postgres.py`, 8 tests):
+  schema/HNSW index, cosine ordering, SQL ACL parity with the domain ACL, tsquery injection
+  safety, metadata filters, `SKIP LOCKED` exclusive claims, lease recovery, end-to-end API on
+  Postgres. **All 8 pass** against `pgvector/pgvector:pg17` (pgvector 0.8.7) from Docker
+  Compose. Their first run failed 6 of 8 and exposed a real bug (see below). They also run
+  in CI.
+- Full Docker Compose stack (`docker compose up -d --build`): migrations applied, API
+  healthy (`/health/ready`: database ok, redis ok), worker polling. `scripts/demo.py`
+  against it: 10 documents ingested **through the worker queue**, cited answers, abstention,
+  ACL check passed both ways, usage logged.
 - End-to-end run over HTTP (uvicorn, in-memory backend, offline providers) with
   `scripts/demo.py`: 10 documents ingested, cited answers, abstention on an unanswerable
   question, ACL check passed (restricted pricing doc hidden from a viewer without the
   group, visible to a `sales` member), usage logged.
 
 ## Bugs found and fixed through verification
+
+- **Every vector write and similarity query failed on PostgreSQL**: the engine registered
+  pgvector's asyncpg binary codec *and* used pgvector's SQLAlchemy `Vector` type, which
+  had already encoded the value as text ("expected list or ndarray"). The codec
+  registration was removed. Only the integration suite could catch this; the in-memory
+  backend never touches asyncpg.
+- **Docker Compose ran API and worker on the in-memory backend**: `.env` (written for
+  local runs) set `DATABASE_BACKEND=memory`, and Compose passed it through. The worker
+  would never have seen the API's jobs. Compose now pins `DATABASE_BACKEND=postgres`.
+- **`docker compose up --build` failed**: three services built the same image tag in
+  parallel and raced on export. Only `migrate` builds now; `api`/`worker` reuse the image.
+- **Documentation misreported generation metrics**: answer rate / citation precision /
+  prompt tokens had been copied from the threshold-0.25 run instead of the baseline.
+  Corrected in EVALUATION.md and README.
 
 - Blank `OPENAI_API_KEY=` in `.env` crashed startup (empty key treated as configured).
 - Query-embedding tokens were double-counted in Prometheus.
@@ -51,12 +69,10 @@ mypy (strict)     -> Success: no issues found in 54 source files
 
 ## Remaining tasks (need resources not available in the build environment)
 
-1. Run `docker compose up -d --build` and the integration suite against real pgvector
-   (`TEST_DATABASE_URL=postgresql+asyncpg://rag:rag@localhost:5433/rag_test pytest`).
-2. Run the evaluation with OpenAI models and Ragas (`--ragas`) and publish the numbers
+1. Run the evaluation with OpenAI models and Ragas (`--ragas`) and publish the numbers
    next to the offline baseline; recalibrate `SIMILARITY_THRESHOLD` for
    `text-embedding-3-small`.
-3. Create the GitHub repository and push (GitHub CLI not installed; no remote configured).
+2. Create the GitHub repository and push (GitHub CLI not installed; no remote configured).
 
 ## Technical debt
 

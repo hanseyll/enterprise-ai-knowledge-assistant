@@ -3,7 +3,8 @@
 > **Honesty note.** Every number on this page was produced by `app/evaluation/runner.py` in
 > this repository, and the raw per-question results are committed under `evaluation/results/`.
 > All runs so far use the **offline** configuration: the deterministic hashing embedder
-> and the extractive stand-in generator (ADR 0007), with the in-memory backend. They measure
+> and the extractive stand-in generator (ADR 0007), on the in-memory backend and on
+> PostgreSQL + pgvector (Docker Compose, pgvector 0.8.7). They measure
 > the *pipeline* (chunking, fusion, ACL, citation verification) with a lexical baseline. They
 > are **not** measurements of OpenAI model quality. No run with real models or Ragas judges
 > has been executed yet, because no API key was available in the build environment. The
@@ -72,9 +73,11 @@ By category (recall@5 / MRR):
 | keyword | 0.85 / 0.65 | 0.83 / 0.35 | 0.83 / 0.57 |
 | hybrid | 1.00 / 0.85 | 0.83 / 0.75 | 0.83 / 1.00 |
 
-Generation (extractive stand-in): answer rate 0.69 on answerable questions, **abstention rate
-1.00** on unanswerable ones, citation precision 0.94, mean prompt size ~1,235 tokens per query.
-Cost is $0 because no paid model was called. Six answerable questions got no answer. Five of
+Generation (extractive stand-in, hybrid + rerank): answer rate 0.79 on answerable questions,
+**abstention rate 1.00** on unanswerable ones, citation precision 0.96, mean prompt size
+~3,900 tokens per query. That total includes the rerank prompt. Without rerank (same
+configuration, `evaluation/results/sweep_t0.0_c400.md`): answer rate 0.76, citation
+precision 0.95, ~1,160 prompt tokens. Cost is $0 because no paid model was called. Six answerable questions got no answer. Five of
 them are paraphrase or multi-document questions, where sentence-overlap extraction can't
 bridge the wording gap. That is the job a real LLM is for.
 
@@ -86,8 +89,9 @@ bridge the wording gap. That is the job a real LLM is for.
    **0.14**. Hybrid then degrades to keyword-only (0.84). Report:
    `evaluation/results/offline_threshold_0.25.md`. Calibrate the threshold per model on a
    labelled set; never copy it between models.
-2. **Hybrid beats either signal alone on recall** (0.95 vs 0.93 / 0.84): keyword rescues
-   paraphrase misses of the lexical embedder and vice versa. RRF needs no score calibration.
+2. **On the in-memory backend, hybrid beats either signal alone on recall** (0.95 vs
+   0.93 / 0.84). That result does not carry over to PostgreSQL: see finding 5. RRF needs no
+   score calibration.
 3. **Paraphrase is the weak spot of lexical methods**, as expected (0.67 recall for the
    hashing embedder). This is the gap dense neural embeddings close. Re-run with OpenAI
    embeddings to quantify it.
@@ -95,13 +99,35 @@ bridge the wording gap. That is the job a real LLM is for.
 
    | chunk / overlap | hybrid recall@5 | hybrid MRR | mean prompt tokens |
    |---|---|---|---|
-   | 400 / 60 | 0.948 | 0.842 | 1,235 |
+   | 400 / 60 | 0.948 | 0.842 | 1,160 |
    | 200 / 30 | **0.983** | **0.885** | 863 |
    | 120 / 20 | 0.948 | 0.822 | 740 |
 
-   200-token chunks were best on this small corpus and cut prompt tokens (cost) by ~30%.
+   (No rerank, so prompt tokens are the answer prompt only.) 200-token chunks were best on this small corpus and cut prompt tokens (cost) by ~30%.
    The default stays at 400 until it is validated with real embeddings on a larger corpus,
    because smaller chunks lose context for the generator.
+
+5. **The in-memory keyword scorer understates PostgreSQL full-text search.** The same
+   configuration on PostgreSQL + pgvector (`evaluation/results/postgres_baseline.md`):
+
+   | mode | recall@5 | MRR | nDCG@5 | p50 ms |
+   |---|---|---|---|---|
+   | semantic | 0.931 | 0.874 | 0.622 | 4.5 |
+   | keyword (`ts_rank`, `english`) | **1.000** | **0.960** | 0.729 | 3.5 |
+   | hybrid (RRF) | **1.000** | 0.938 | 0.723 | 5.7 |
+   | hybrid + rerank* | 0.966 | 0.966 | 0.727 | 6.5 |
+
+   Semantic numbers are identical to the in-memory run, as expected: same embedder, and
+   HNSW returns the exact neighbours at this size. Keyword search is far stronger
+   because Postgres stems words and drops stopwords. The in-memory adapter counts raw
+   term matches, so "the" and "what" score everywhere. On this corpus, where most
+   questions share vocabulary with the source, Postgres keyword search alone already hits
+   every expected document, and hybrid matches its recall with a slightly lower MRR. The
+   corpus is too small and too lexical to show hybrid's advantage over a strong keyword
+   baseline. Measure that with real embeddings and harder paraphrases. Generation metrics
+   are identical to the in-memory run (answer rate 0.79, abstention 1.00, citation
+   precision 0.96). Treat the in-memory backend as a fast functional stand-in, not a
+   quality proxy for keyword retrieval.
 
 ## Running it
 
@@ -125,9 +151,10 @@ Changing the embedding model on the Postgres backend requires re-running migrati
 dimension changes (ADR 0002).
 
 Estimated cost of the OpenAI run with `gpt-4.1-mini` + `text-embedding-3-small` and the
-default 400-token chunks: about 1.2k prompt and 100–200 completion tokens per answer, roughly
-$0.0008 per query at the default price table. That is under $0.10 for the 32 questions,
-plus Ragas judge calls (several per question). This is an estimate from token counts, not a
+default 400-token chunks: about 1.2k prompt and 100–200 completion tokens per answer
+(~$0.0008 at the default price table). `--rerank` adds a second LLM call with roughly
+2.7k prompt tokens (~$0.0011 more). That is about $0.06–$0.10 for the 32 questions, plus
+Ragas judge calls (several per question). This is an estimate from token counts, not a
 measured bill.
 
 ## Regression gate

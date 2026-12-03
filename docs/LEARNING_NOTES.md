@@ -420,7 +420,7 @@ unsupported facts).
    citation is suppressed. Tests: `TestRag` in `tests/unit/test_use_cases.py`.
 4. Citations carry document, chunk id, pages and snippet for the user to check.
 5. Evaluation: abstention rate on unanswerable questions (1.00 offline), citation precision
-   (0.94 offline), and Ragas faithfulness (claim-level support judged by an LLM) when run
+   (0.96 offline), and Ragas faithfulness (claim-level support judged by an LLM) when run
    with a key.
 
 **What verification does not prove.** That the cited passage *entails* the sentence. That
