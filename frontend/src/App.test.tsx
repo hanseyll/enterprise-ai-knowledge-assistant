@@ -88,7 +88,8 @@ describe("App", () => {
 
     await userEvent.type(box, "How much is the Business plan?{Enter}");
     expect(await screen.findByText(/199 USD per user per month\./)).toBeInTheDocument();
-    expect(screen.getByText(/asked as Carol Diaz/)).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "How much is the Business plan?" })).toBeInTheDocument();
+    expect(screen.getByText("Carol Diaz", { selector: ".byline em" })).toBeInTheDocument();
     expect(screen.getByText("Product Pricing 2026")).toBeInTheDocument();
     const query = calls.find((c) => c.path === "/v1/query")!;
     expect(query.headers.Authorization).toBe(`Bearer ${TOKEN}`);
@@ -162,7 +163,7 @@ describe("App", () => {
       "GET /v1/documents": () => ({ body: { items: [], limit: 200, offset: 0 } }),
     });
     renderApp();
-    await userEvent.click(await screen.findByRole("link", { name: /Documents/ }));
+    await userEvent.click(await screen.findByRole("link", { name: /Catalogue/ }));
     const note = await screen.findByRole("note");
     expect(note).toHaveTextContent("Private to you.");
     expect(note).toHaveTextContent("deleted after 24 hours");

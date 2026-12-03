@@ -2,7 +2,6 @@ import { useState, type FormEvent } from "react";
 import { api, describeError } from "../api/client";
 import type { SearchHit, SearchMode, SearchResponse } from "../api/types";
 import { useSession } from "../auth/session";
-import { SearchIcon } from "../components/icons";
 import { formatMs } from "../lib/format";
 
 const MODES: { mode: SearchMode; title: string; explain: string }[] = [
@@ -61,16 +60,16 @@ export function SearchLab() {
           </div>
         </div>
 
-        <form className="card card-pad" onSubmit={(e) => void run(e)} style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-          <div className="row" style={{ flexWrap: "nowrap" }}>
+        <form className="lab-form" onSubmit={(e) => void run(e)}>
+          <div className="lab-query">
             <input className="input" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Try a paraphrase…" aria-label="Query" />
             <button className="btn btn-primary" type="submit" disabled={busy || !query.trim()}>
-              {busy ? <span className="spinner" /> : <SearchIcon />} Compare
+              {busy && <span className="spinner" />} Compare
             </button>
           </div>
           <div className="lab-controls">
             <label>
-              Top-k
+              Passages
               <select className="select" value={topK} onChange={(e) => setTopK(Number(e.target.value))}>
                 {[3, 5, 10].map((k) => (
                   <option key={k} value={k}>{k}</option>
@@ -92,10 +91,10 @@ export function SearchLab() {
             const hits = r?.response?.results ?? [];
             const max = Math.max(...hits.map((h) => score(h, mode)), 1e-9);
             return (
-              <section key={mode} className="card lab-col">
+              <section key={mode} className="lab-col">
                 <h2>
                   {title}
-                  {r?.response && <span className="badge mono">{formatMs(r.response.timings_ms.total)}</span>}
+                  {r?.response && <span className="mono faint small">{formatMs(r.response.timings_ms.total)}</span>}
                 </h2>
                 <p className="lab-explain">{explain}</p>
                 {r?.error && <div className="notice notice-danger small">{r.error}</div>}
@@ -103,7 +102,7 @@ export function SearchLab() {
                 {hits.map((h, i) => (
                   <div key={h.chunk_id} className={`hit${inAll(h.document_id) ? " relevant-doc" : ""}`} title={inAll(h.document_id) ? "Found by all three modes" : undefined}>
                     <div className="hit-head">
-                      <strong>{i + 1}. {h.document_title}</strong>
+                      <strong><span className="mono faint">{i + 1}</span> {h.document_title}</strong>
                       <span className="mono faint">{score(h, mode).toFixed(mode === "hybrid" ? 4 : 3)}</span>
                     </div>
                     <div className="scorebar"><i style={{ width: `${Math.max(4, (score(h, mode) / max) * 100)}%` }} /></div>

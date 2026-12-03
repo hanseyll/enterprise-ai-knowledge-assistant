@@ -5,7 +5,18 @@ import { AlertIcon } from "./icons";
 
 const CITE = /\[(S\d+)\]/g;
 
-/** Renders answer text with each [S1] marker as a button bound to its verified citation. */
+/** "S3" -> "3": markers read like footnote numbers; the accessible name keeps the id. */
+const footnote = (id: string) => id.replace(/^S/, "");
+
+function Marker({ id, active, onCite, title }: { id: string; active: boolean; onCite: (id: string) => void; title?: string }) {
+  return (
+    <button className="cite" aria-label={id} aria-pressed={active} onClick={() => onCite(id)} title={title}>
+      {footnote(id)}
+    </button>
+  );
+}
+
+/** Renders answer text with each [S1] marker as a footnote bound to its verified citation. */
 function AnswerText({ text, citations, active, onCite }: {
   text: string;
   citations: Map<string, Citation>;
@@ -26,11 +37,10 @@ function AnswerText({ text, citations, active, onCite }: {
     <div className="answer-text">
       {parts.map((p, i) =>
         typeof p === "string" ? (
-          <Fragment key={i}>{p}</Fragment>
+          // A footnote sits right after its word: drop the space before a marker.
+          <Fragment key={i}>{typeof parts[i + 1] === "object" ? p.replace(/ +$/, "") : p}</Fragment>
         ) : (
-          <button key={i} className="cite" aria-pressed={active === p.id} onClick={() => onCite(p.id)} title={citations.get(p.id)?.document_title}>
-            {p.id}
-          </button>
+          <Marker key={i} id={p.id} active={active === p.id} onCite={onCite} title={citations.get(p.id)?.document_title} />
         ),
       )}
     </div>
@@ -47,6 +57,7 @@ const FLAG_TEXT: Record<string, string | null> = {
   no_relevant_sources: null,
 };
 
+/** One answer, laid out like a page: the text on the left, its sources as margin notes. */
 export function AnswerCard({ response, onOpenSource }: {
   response: QueryResponse;
   onOpenSource: (c: Citation) => void;
@@ -60,98 +71,84 @@ export function AnswerCard({ response, onOpenSource }: {
   }
 
   return (
-    <div className="card msg-a">
-      {response.insufficient_evidence ? (
-        <div className="abstain">
-          <AlertIcon />
-          <div>
-            <strong>Not enough evidence</strong>
+    <div className="answer">
+      <div className="answer-main">
+        {response.insufficient_evidence ? (
+          <div className="abstain">
+            <span className="label">Not enough evidence</span>
             <p>
-              None of the documents you can access answer this. The assistant abstains instead of guessing. If the
-              answer lives in a restricted document, another persona may get a different result.
+              None of the documents you can read answer this, so the assistant does not guess. If the answer is in a
+              restricted document, another persona may get a different result.
             </p>
           </div>
-        </div>
-      ) : (
-        <AnswerText text={response.answer} citations={citations} active={active} onCite={toggle} />
-      )}
+        ) : (
+          <AnswerText text={response.answer} citations={citations} active={active} onCite={toggle} />
+        )}
 
-      {response.flags
-        .filter((f) => FLAG_TEXT[f] !== null)
-        .map((f) => (
-          <div key={f} className="notice notice-warn small">
-            <AlertIcon /> {FLAG_TEXT[f] ?? f}
-          </div>
-        ))}
-
-      {response.citations.length > 0 && (
-        <div className="sources">
-          <span className="sources-label">Sources</span>
-          {response.citations.map((c) => (
-            <button
-              key={c.source_id}
-              className="source"
-              aria-pressed={active === c.source_id}
-              onClick={() => toggle(c.source_id)}
-              onDoubleClick={() => onOpenSource(c)}
-            >
-              <span className="cite" style={{ margin: 0 }}>{c.source_id}</span>
-              <span>
-                <span className="source-title">{c.document_title}</span>
-                {pages(c.page_start, c.page_end) && <span className="faint small"> · {pages(c.page_start, c.page_end)}</span>}
-                <span className="source-snippet">{c.snippet}</span>
-                {active === c.source_id && (
-                  <span
-                    role="link"
-                    tabIndex={0}
-                    className="source-open"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      onOpenSource(c);
-                    }}
-                    onKeyDown={(e) => {
-                      if (e.key === "Enter") {
-                        e.stopPropagation();
-                        onOpenSource(c);
-                      }
-                    }}
-                  >
-                    Open in document
-                  </span>
-                )}
-              </span>
-              <span className="faint small mono">{c.score.toFixed(3)}</span>
-            </button>
+        {response.flags
+          .filter((f) => FLAG_TEXT[f] !== null)
+          .map((f) => (
+            <div key={f} className="notice notice-warn small">
+              <AlertIcon /> {FLAG_TEXT[f] ?? f}
+            </div>
           ))}
-        </div>
-      )}
 
-      {response.retrieved && response.retrieved.length > 0 && (
-        <details className="retrieved">
-          <summary>Retrieved {response.retrieved.length} passages (what the model was allowed to see)</summary>
-          <ol>
-            {response.retrieved.map((h) => (
-              <li key={h.chunk_id}>
-                <strong>{h.document_title}</strong>
-                {h.heading && <span className="faint"> · {h.heading}</span>}{" "}
-                <span className="mono faint">
-                  fused {h.fused_score.toFixed(4)}
-                  {h.similarity !== null && ` · cos ${h.similarity.toFixed(3)}`}
-                  {h.keyword_rank !== null && ` · kw ${h.keyword_rank.toFixed(3)}`}
-                </span>
-              </li>
-            ))}
-          </ol>
-        </details>
-      )}
+        {response.retrieved && response.retrieved.length > 0 && (
+          <details className="retrieved">
+            <summary>The {response.retrieved.length} passages the model was allowed to read</summary>
+            <ol>
+              {response.retrieved.map((h) => (
+                <li key={h.chunk_id}>
+                  <strong>{h.document_title}</strong>
+                  {h.heading && <span className="faint">, {h.heading}</span>}{" "}
+                  <span className="mono faint">
+                    fused {h.fused_score.toFixed(4)}
+                    {h.similarity !== null && ` · cos ${h.similarity.toFixed(3)}`}
+                    {h.keyword_rank !== null && ` · kw ${h.keyword_rank.toFixed(3)}`}
+                  </span>
+                </li>
+              ))}
+            </ol>
+          </details>
+        )}
+      </div>
 
-      <div className="meta-row">
-        <span>Latency <b>{formatMs(response.latency_ms.total)}</b></span>
+      <aside className="notes" aria-label="Sources">
+        <span className="label">Sources</span>
+        {response.citations.length === 0 && <p className="notes-none">No source qualified.</p>}
+        {response.citations.map((c) => {
+          const where = [pages(c.page_start, c.page_end), `relevance ${c.score.toFixed(2)}`].filter(Boolean).join(" · ");
+          return (
+            <div key={c.source_id} className={`note${active === c.source_id ? " on" : ""}`}>
+              <div className="note-head">
+                <Marker id={c.source_id} active={active === c.source_id} onCite={toggle} />
+                <span className="note-title">{c.document_title}</span>
+              </div>
+              <span className="note-where">{where}</span>
+              <blockquote>{c.snippet}</blockquote>
+              <span
+                role="link"
+                tabIndex={0}
+                className="note-open"
+                onClick={() => onOpenSource(c)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") onOpenSource(c);
+                }}
+              >
+                Open in document
+              </span>
+            </div>
+          );
+        })}
+      </aside>
+
+      <div className="colophon">
+        <span>Answered in <b>{formatMs(response.latency_ms.total)}</b></span>
         <span>Tokens <b>{formatNumber(response.usage.total_tokens)}</b></span>
         <span>Cost <b>{formatCost(response.usage.cost_usd)}</b></span>
-        {generation && <span>Model <b className="mono">{generation.model}</b></span>}
-        <span>Prompt <b className="mono">{response.prompt_version}</b></span>
-        {response.request_id && <span title="Request id, also in the server logs" className="mono">#{response.request_id.slice(0, 8)}</span>}
+        {generation && <span>Model <b>{generation.model}</b></span>}
+        <span>Prompt <b>{response.prompt_version}</b></span>
+        {response.request_id && <span title="Request id, also in the server logs">Request <b>{response.request_id.slice(0, 8)}</b></span>}
       </div>
     </div>
   );

@@ -1,8 +1,10 @@
 import { useState, type FormEvent } from "react";
 import { describeError } from "../api/client";
 import { useSession } from "../auth/session";
-import { Avatar } from "../components/Layout";
-import { InfoIcon, LockIcon, UsersIcon } from "../components/icons";
+import { InfoIcon } from "../components/icons";
+
+// The one restricted document in the sample corpus (app/demo.py, RESTRICTED_SEED_DOCUMENTS).
+const PRICE_LIST = { title: "Product Pricing 2026", group: "sales" };
 
 export function SignIn() {
   const { info, personas, signInAsPersona, signInWithToken } = useSession();
@@ -30,53 +32,71 @@ export function SignIn() {
   return (
     <div className="signin">
       <div className="signin-box">
-        <div className="signin-hero">
-          <img src="/favicon.svg" alt="" />
-          <h1>Enterprise Knowledge Assistant</h1>
+        <header className="title-page">
+          <span className="label">Knowledge Assistant</span>
+          <h1>Answers you can check against the page</h1>
           <p>
-            Ask questions about company policies and get answers grounded in the documents you are allowed to read,
-            with every claim linked to its source.
+            Ask about company policies. Every answer comes only from documents you are allowed to read, and every claim
+            carries a note that points to the passage it came from.
           </p>
-        </div>
+        </header>
 
         {info?.demo_auth_enabled ? (
           <>
-            <div className="notice">
-              <UsersIcon />
-              <span>
-                Pick a persona. Access is enforced per document: ask <em>"How much does the Business plan cost?"</em> as
-                Carol (sales) and then as Bob (finance) to see the same question answered differently.
-              </span>
-            </div>
-            <div className="persona-grid">
-              {personas.map((p) => (
-                <button
-                  key={p.id}
-                  className="card persona-card"
-                  disabled={busy !== null}
-                  onClick={() => void run(p.id, () => signInAsPersona(p.id))}
-                >
-                  <div className="row">
-                    <Avatar id={p.id} name={p.name} size={40} />
-                    <div>
-                      <strong>{p.name}</strong>
-                      <div className="small faint">{p.title}</div>
-                    </div>
-                    <span className="spacer" />
-                    {busy === p.id && <span className="spinner" />}
-                  </div>
-                  <p>{p.description}</p>
-                  <div className="row">
-                    {p.roles.map((r) => (
-                      <span key={r} className="badge">{r}</span>
+            <section className="signin-section" aria-labelledby="choose">
+              <h2 id="choose">Choose who you are</h2>
+              <p>
+                Access is enforced per document. Ask <em>"How much does the Business plan cost?"</em> as Carol, then as
+                Bob: the same question gets a different answer.
+              </p>
+              <div className="persona-grid">
+                {personas.map((p) => (
+                  <button
+                    key={p.id}
+                    className="card persona-card"
+                    disabled={busy !== null}
+                    onClick={() => void run(p.id, () => signInAsPersona(p.id))}
+                  >
+                    <span className="name">{p.name}</span>
+                    <span className="title">{p.title}</span>
+                    <p>{p.description}</p>
+                    <span className="call">
+                      <span>
+                        {p.roles.join(", ")}
+                        {p.groups.length > 0 && ` · ${p.groups.join(", ")}`}
+                      </span>
+                      {busy === p.id ? <span className="spinner" /> : <span>Sign in</span>}
+                    </span>
+                  </button>
+                ))}
+              </div>
+            </section>
+
+            <section className="signin-section" aria-labelledby="who-reads">
+              <h2 id="who-reads">Who can read what</h2>
+              <div className="table-wrap">
+                <table className="access-table">
+                  <thead>
+                    <tr>
+                      <th scope="col">Persona</th>
+                      <th scope="col">Company policies and guides</th>
+                      <th scope="col">{PRICE_LIST.title} ({PRICE_LIST.group} only)</th>
+                      <th scope="col">Can add documents</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {personas.map((p) => (
+                      <tr key={p.id} style={{ cursor: "default" }}>
+                        <td>{p.name}</td>
+                        <td className="yes">Yes</td>
+                        {p.groups.includes(PRICE_LIST.group) ? <td className="yes">Yes</td> : <td className="no">No</td>}
+                        {p.roles.includes("editor") || p.roles.includes("admin") ? <td className="yes">Yes</td> : <td className="no">No</td>}
+                      </tr>
                     ))}
-                    {p.groups.map((g) => (
-                      <span key={g} className="badge"><LockIcon width={11} height={11} /> {g}</span>
-                    ))}
-                  </div>
-                </button>
-              ))}
-            </div>
+                  </tbody>
+                </table>
+              </div>
+            </section>
           </>
         ) : (
           <form className="card card-pad" onSubmit={submitToken} style={{ display: "flex", flexDirection: "column", gap: 12 }}>
@@ -99,7 +119,7 @@ export function SignIn() {
           </form>
         )}
 
-        {error && <div className="notice notice-danger">{error}</div>}
+        {error && <div className="notice notice-danger" role="status">{error}</div>}
       </div>
     </div>
   );

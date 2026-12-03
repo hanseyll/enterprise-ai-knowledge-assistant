@@ -3,8 +3,7 @@ import type { Citation, SearchMode } from "../api/types";
 import { useSession } from "../auth/session";
 import { AnswerCard } from "../components/AnswerCard";
 import { DocumentDrawer } from "../components/DocumentDrawer";
-import { Avatar } from "../components/Layout";
-import { InfoIcon, SendIcon } from "../components/icons";
+import { InfoIcon } from "../components/icons";
 import { useConversation, type Asker } from "../state/conversation";
 
 const SUGGESTIONS = [
@@ -59,11 +58,11 @@ export function Ask() {
         <div className="chat-inner">
           {turns.length === 0 ? (
             <div className="welcome">
-              <div>
+              <div className="welcome-head">
                 <h1>What do you want to know?</h1>
-                <p className="muted" style={{ marginTop: 8 }}>
-                  Answers come only from documents <strong>{asker.name}</strong> is allowed to read, and every claim links
-                  to its source.
+                <p>
+                  Answers come only from documents <em>{asker.name}</em> is allowed to read. Each claim carries a numbered
+                  note that points to the passage it came from.
                 </p>
               </div>
               {info?.offline_providers && (
@@ -76,37 +75,45 @@ export function Ask() {
                   </span>
                 </div>
               )}
-              <div>
-                <p className="suggestions-label" style={{ marginBottom: 8 }}>Questions that show how it behaves</p>
-                <div className="suggestions">
-                  {SUGGESTIONS.map((s) => (
-                    <button key={s.q} className="suggestion" onClick={() => submit(s.q)} disabled={busy}>
-                      {s.q}
-                      <span>{s.hint}</span>
-                    </button>
+              <div className="contents">
+                <span className="label">Questions that show how it behaves</span>
+                <ol className="suggestions">
+                  {SUGGESTIONS.map((s, i) => (
+                    <li key={s.q}>
+                      <button className="suggestion" onClick={() => submit(s.q)} disabled={busy}>
+                        <span className="num">{String(i + 1).padStart(2, "0")}</span>
+                        <span className="text">{s.q}</span>
+                        <span className="hint">{s.hint}</span>
+                      </button>
+                    </li>
                   ))}
-                </div>
+                </ol>
               </div>
             </div>
           ) : (
             turns.map((t) => (
-              <div key={t.id} className="turn">
-                <div className="msg-q">
-                  <div className="bubble-q">{t.question}</div>
-                  <span className="asked-as">
-                    <Avatar id={t.askedBy.id} name={t.askedBy.name} /> asked as {t.askedBy.name}
-                    {t.askedBy.title && ` · ${t.askedBy.title}`} · {t.params.mode}
-                    {t.params.rerank ? " + rerank" : ""}
-                  </span>
-                </div>
+              <article key={t.id} className="entry">
+                <header className="entry-head">
+                  <h2 className="q">{t.question}</h2>
+                  <p className="byline">
+                    <span>
+                      Asked as <em>{t.askedBy.name}</em>
+                      {t.askedBy.title && `, ${t.askedBy.title}`}
+                    </span>
+                    <span aria-hidden="true">·</span>
+                    <span>
+                      {t.params.mode} retrieval{t.params.rerank ? " with rerank" : ""}, {t.params.top_k} passages
+                    </span>
+                  </p>
+                </header>
                 {t.status === "pending" && (
-                  <div className="card thinking">
-                    <span className="spinner" /> Retrieving passages and checking citations…
-                  </div>
+                  <p className="thinking" role="status">
+                    <span className="spinner" /> Reading the sources and checking each citation…
+                  </p>
                 )}
-                {t.status === "error" && <div className="notice notice-danger">{t.error}</div>}
+                {t.status === "error" && <div className="notice notice-danger" role="status">{t.error}</div>}
                 {t.response && <AnswerCard response={t.response} onOpenSource={setOpenSource} />}
-              </div>
+              </article>
             ))
           )}
           <div ref={endRef} />
@@ -116,21 +123,25 @@ export function Ask() {
       <div className="composer-wrap">
         <form className="composer" onSubmit={onSubmit}>
           <div className="composer-box">
-            <textarea
-              rows={1}
-              value={question}
-              maxLength={2000}
-              placeholder={`Ask as ${asker.name.split(" ")[0]}…`}
-              title="Enter to send, Shift+Enter for a new line"
-              onChange={(e) => setQuestion(e.target.value)}
-              onKeyDown={onKeyDown}
-              aria-label="Question"
-            />
-            <button className="btn btn-primary" type="submit" disabled={!question.trim() || busy} aria-label="Send">
-              {busy ? <span className="spinner" /> : <SendIcon />}
+            <label>
+              <span className="label">Your question</span>
+              <textarea
+                rows={1}
+                value={question}
+                maxLength={2000}
+                placeholder={`Ask as ${asker.name.split(" ")[0]}…`}
+                title="Enter to send, Shift+Enter for a new line"
+                onChange={(e) => setQuestion(e.target.value)}
+                onKeyDown={onKeyDown}
+                aria-label="Question"
+              />
+            </label>
+            <button className="btn btn-primary" type="submit" disabled={!question.trim() || busy}>
+              {busy ? <span className="spinner" /> : null} Ask
             </button>
           </div>
           <div className="composer-opts">
+            <span>Retrieval</span>
             <div className="segmented" role="group" aria-label="Retrieval mode">
               {(info?.search_modes ?? ["semantic", "keyword", "hybrid"]).map((m) => (
                 <button type="button" key={m} aria-pressed={mode === m} onClick={() => setMode(m)}>
@@ -139,7 +150,7 @@ export function Ask() {
               ))}
             </div>
             <label>
-              Top-k
+              Passages
               <select className="select" value={topK} onChange={(e) => setTopK(Number(e.target.value))}>
                 {[3, 5, 8, 10].map((k) => (
                   <option key={k} value={k}>{k}</option>

@@ -7,9 +7,9 @@ import { ChartIcon, ChatIcon, ChevronIcon, DocsIcon, LogoutIcon, SearchIcon } fr
 
 const NAV = [
   { to: "/", label: "Ask", icon: ChatIcon, end: true },
-  { to: "/documents", label: "Documents", icon: DocsIcon, end: false },
+  { to: "/documents", label: "Catalogue", icon: DocsIcon, end: false },
   { to: "/search", label: "Search lab", icon: SearchIcon, end: false },
-  { to: "/usage", label: "Usage & cost", icon: ChartIcon, end: false },
+  { to: "/usage", label: "Ledger", icon: ChartIcon, end: false },
 ];
 
 export function Avatar({ id, name, size }: { id: string; name: string; size?: number }) {
@@ -104,38 +104,47 @@ function PersonaSwitcher() {
 }
 
 export function Layout({ children }: { children: ReactNode }) {
-  const { info } = useSession();
+  const { info, me, persona } = useSession();
   return (
     <div className="shell">
-      <aside className="sidebar">
-        <div className="brand">
-          <img src="/favicon.svg" alt="" />
-          <div>
-            Knowledge Assistant
-            <small>Answers with their sources</small>
-          </div>
-        </div>
+      <aside className="spine">
+        <NavLink to="/" className="mark">
+          Knowledge Assistant
+          <i>Answers you can check against the page</i>
+        </NavLink>
         <nav className="nav" aria-label="Main">
           {NAV.map(({ to, label, icon: IconCmp, end }) => (
-            <NavLink key={to} to={to} end={end} className={({ isActive }) => (isActive ? "active" : undefined)}>
+            <NavLink key={to} to={to} end={end} className={({ isActive }) => (isActive ? "active" : undefined)} aria-label={label}>
               <IconCmp />
               <span>{label}</span>
             </NavLink>
           ))}
         </nav>
-        <div className="sidebar-foot">
+        <div className="spine-foot">
+          {me && (
+            <div>
+              Reading as
+              <span className="reader-name">{persona?.name ?? me.user_id}</span>
+              <div className="index-card">
+                {me.roles.join(", ")}
+                {me.groups.length > 0 && <> · {me.groups.join(", ")}</>}
+                <br />
+                {me.can_upload ? "can add documents" : "read only"}
+              </div>
+            </div>
+          )}
           {info && (
             <dl>
-              <dt>Chat</dt>
-              <dd className="mono">{info.chat_model}</dd>
+              <dt>Chat model</dt>
+              <dd>{info.chat_model}</dd>
               <dt>Embeddings</dt>
-              <dd className="mono">{info.embedding_model}</dd>
+              <dd>{info.embedding_model}</dd>
             </dl>
           )}
-          <div className="row">
+          <div className="links">
             <a href="/docs" target="_blank" rel="noreferrer">API docs</a>
             <a href="https://github.com/hanseyll/enterprise-ai-knowledge-assistant" target="_blank" rel="noreferrer">
-              GitHub
+              Source code
             </a>
           </div>
         </div>
@@ -143,10 +152,12 @@ export function Layout({ children }: { children: ReactNode }) {
       <div className="main">
         <header className="topbar">
           <div className="row">
-            {info?.offline_providers && (
+            {info?.offline_providers ? (
               <span className="badge badge-warn" title="Answers come from deterministic offline stand-ins, not an LLM">
                 Offline models
               </span>
+            ) : (
+              info && <span>Answers by <span className="mono">{info.chat_model}</span></span>
             )}
           </div>
           <PersonaSwitcher />

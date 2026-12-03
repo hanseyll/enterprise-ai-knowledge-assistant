@@ -36,10 +36,10 @@ export function Usage() {
       <div className="page">
         <div className="page-head">
           <div>
-            <h1>Usage &amp; cost</h1>
+            <h1>Ledger</h1>
             <p>
-              Every answer is logged with its token counts and estimated cost (from the server's price table). Showing{" "}
-              {persona?.name ?? me?.user_id}'s queries.
+              Every answer is entered here with its tokens and estimated cost, priced from the server's table. These are{" "}
+              {persona?.name ?? me?.user_id}'s entries.
             </p>
           </div>
           <div className="segmented" role="group" aria-label="Period">
@@ -64,7 +64,7 @@ export function Usage() {
           <div className="stat"><span className="stat-label">Abstained</span><span className="stat-value">{report ? formatNumber(abstained) : "–"}</span></div>
         </div>
 
-        <div className="card table-wrap">
+        <div className="table-wrap">
           {report === null && !error ? (
             <div className="empty"><span className="spinner" /></div>
           ) : rows.length === 0 ? (

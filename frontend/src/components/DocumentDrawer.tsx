@@ -90,12 +90,12 @@ export function DocumentDrawer({ documentId, highlightChunkId, onClose }: Props)
             return (
               <div key={c.id} ref={highlighted ? highlightRef : undefined} className={`chunk${highlighted ? " highlight" : ""}`}>
                 <div className="chunk-head">
-                  <span className="badge">#{c.chunk_index}</span>
+                  <span className="mono">§ {c.chunk_index}</span>
                   {c.heading && <strong>{c.heading}</strong>}
                   {pages(c.page_start, c.page_end) && <span>{pages(c.page_start, c.page_end)}</span>}
                   <span className="spacer" />
                   <span>{c.token_count} tokens</span>
-                  {highlighted && <span className="badge badge-accent">cited</span>}
+                  {highlighted && <span className="stamp">Cited</span>}
                 </div>
                 {c.content}
               </div>

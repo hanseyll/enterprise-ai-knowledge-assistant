@@ -164,10 +164,10 @@ export function Documents() {
       <div className="page">
         <div className="page-head">
           <div>
-            <h1>Documents</h1>
+            <h1>Catalogue</h1>
             <p>
-              {docs ? `${docs.length} documents visible to ${persona?.name ?? me?.user_id}.` : "Loading…"} Restricted
-              documents never reach the model for users outside their groups.
+              {docs ? `${docs.length} documents ${persona?.name ?? me?.user_id} can read.` : "Loading the catalogue…"} A
+              restricted document never reaches the model for anyone outside its groups.
             </p>
           </div>
           <button className="btn" onClick={() => void load()}>
@@ -190,7 +190,7 @@ export function Documents() {
 
         {error && <div className="notice notice-danger">{error}</div>}
 
-        <div className="card table-wrap">
+        <div className="table-wrap">
           {docs === null ? (
             <div className="empty"><span className="spinner" /></div>
           ) : docs.length === 0 ? (

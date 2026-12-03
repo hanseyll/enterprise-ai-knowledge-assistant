@@ -1,126 +1,114 @@
 ---
 name: Knowledge Assistant
+direction: editorial, "a well-kept reference library"
 colors:
   light:
-    paper: "#f6f6f3"
-    surface: "#ffffff"
-    sunken: "#efefeb"
-    line: "#e1e1dc"
-    line-strong: "#cbcbc4"
-    ink: "#17191c"
-    ink-2: "#4d525a"
-    ink-3: "#666b73"
-    accent: "#1a5f7a"
-    accent-hover: "#144c62"
-    accent-tint: "#e5eff2"
-    on-accent: "#ffffff"
+    paper: "#f4f1e9"
+    leaf: "#fbfaf6"
+    sunken: "#ece7db"
+    rule: "#ddd7c9"
+    rule-strong: "#c4bca9"
+    ink: "#1e1c18"
+    ink-2: "#4f4a40"
+    ink-3: "#6b6558"
+    accent: "#2d5a45"
+    accent-hover: "#234837"
+    accent-tint: "#e3ebe4"
     success: "#2e6b3d"
     warning: "#875600"
-    danger: "#a5332b"
+    danger: "#9e2f25"
   dark:
-    paper: "#121416"
-    surface: "#1a1d20"
-    sunken: "#212528"
-    line: "#2d3236"
-    line-strong: "#41474c"
-    ink: "#e9eaeb"
-    ink-2: "#b5b9be"
-    ink-3: "#949aa0"
-    accent: "#7ab8cd"
-    accent-hover: "#96c8da"
-    accent-tint: "#1c2f36"
-    on-accent: "#0d1a1f"
-    success: "#83c493"
-    warning: "#e0b45c"
-    danger: "#ee8d83"
+    paper: "#171613"
+    leaf: "#1e1c19"
+    sunken: "#26241f"
+    rule: "#34312b"
+    rule-strong: "#4a463d"
+    ink: "#ece7dc"
+    ink-2: "#bdb6a7"
+    ink-3: "#9a9385"
+    accent: "#8fc1a5"
+    accent-hover: "#a9d1ba"
+    accent-tint: "#22302a"
+    success: "#8cc79a"
+    warning: "#ddb15f"
+    danger: "#ec8e82"
 typography:
-  family: "system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif"
-  mono: "ui-monospace, 'SF Mono', 'Cascadia Code', Consolas, monospace"
-  scale: [13, 14, 16, 18, 22, 28]
-  body: { size: 16, line: 1.6 }
+  serif: "Newsreader Variable (OFL, self-hosted via @fontsource), Georgia fallback"
+  sans: "Inter Variable (OFL), system-ui fallback"
+  mono: "JetBrains Mono Variable (OFL), ui-monospace fallback"
+  reading: { size: 20, line: 1.6, family: serif }
+  ui: { size: 15, family: sans }
 spacing: [4, 8, 12, 16, 24, 32, 48, 64]
-rounded: { sm: 4, md: 6, lg: 8 }
+rounded: { xs: 2, sm: 4, md: 6 }
 motion: { in: 150ms, out: 120ms, ease: "cubic-bezier(.2,.8,.2,1)" }
 ---
 
 # Knowledge Assistant: design
 
-Rules for the web UI in `frontend/`. Tokens live at the top of `src/styles.css`; this
-file explains them. Built with the user-level `frontend-taste` skill.
+Rules for the web UI in `frontend/`. Tokens are at the top of `src/styles.css`.
+Written with the user-level `frontend-taste` skill.
 
-## Overview
-An internal tool for asking questions over company documents and checking where each
-answer came from. It should feel like a well-kept reference library: quiet, legible,
-exact. Sources and access rules are the product, so they get the clearest typography,
-not the loudest colour.
+## Point of view
+The product is about answers you can **check**. So it looks like a reference library or a
+well-edited book, not a chat app: questions are headlines, answers are set as text, and
+sources sit in the margin as numbered notes. Paper and ink, one bookcloth-green accent.
 
-## Colours
-- Neutral first: paper, surface, sunken, two hairline greys, three inks. Greys are
-  slightly warm and share one temperature.
-- **One accent, petrol blue** (`accent`). It marks the primary action, links, focus,
-  the active citation and selection. Nothing else is chromatic.
-- Status colours appear as a small dot plus text, or as the border and text of a notice,
-  never as filled pills.
-- Contrast (light): ink on paper ≈ 16:1, ink-2 ≈ 7.4:1, ink-3 ≈ 5.2:1 (labels only),
-  accent on surface ≈ 7:1. Dark mode uses its own values, not an inversion.
+## Signature elements
+1. **Margin notes.** Each answer has its sources in a right-hand column, numbered like
+   footnotes; the superscript marker in the text and the note highlight each other.
+   Below 900 px the notes move under the answer.
+2. **The access stamp.** A restricted document carries a small, slightly rotated
+   "Restricted · group" stamp, like a library card (catalogue, document panel).
+3. **Title page and access table.** Sign-in opens like a book's title page and shows who
+   can read what before you choose a persona.
+
+## Vocabulary
+Ask · Catalogue (documents) · Search lab · Ledger (usage and cost). The reader card in
+the spine says who you are reading as.
+
+## Colour
+Warm paper neutrals; one accent, bookcloth green, for the primary action, links, focus,
+footnote markers and stamps. Status colours only as a dot plus text. No gradients, no
+violet. Dark mode is its own palette (dark paper, light green accent), not an inversion.
 
 ## Typography
-System UI stack, no web font to load. Body 16 px / 1.6. Labels 13–14 px weight 500.
-Headings weight 600 with −0.01em tracking from 22 px up. Sentence case everywhere,
-including table headers. Mono only for model names, IDs and scores. Tabular numbers in
-tables and metrics. Nothing below 13 px.
-
-| Role | Size | Weight |
+| Role | Family | Size |
 |---|---|---|
-| Page title | 28 | 600 |
-| Section / drawer title | 18 | 600 |
-| Body, answers | 16 | 400 |
-| Table cells, controls | 14–15 | 400–500 |
-| Labels, meta, badges | 13 | 500 |
+| Title page h1 | serif 500 | 52 |
+| Page title / welcome | serif 500 | 36–44 |
+| Question (entry headline) | serif 500 | 34 (28 on mobile) |
+| Answer and passages | serif 400 | 20 / 18 |
+| Note titles, document titles | serif italic / roman | 17–18 |
+| UI, controls, tables | sans | 15 |
+| Labels, meta, colophon | sans / mono | 13 |
+Sentence case everywhere. Mono only for models, IDs, numbers in tables and the
+colophon. Nothing under 13 px.
 
 ## Layout
-Sidebar 240 px + content (max 1080 px; chat column 760 px). Spacing steps
-4/8/12/16/24/32/48/64. Below 860 px the sidebar becomes a top bar with icon-only nav.
-
-## Elevation
-Hairlines separate everything. The one shadow (`--shadow-float`) is reserved for layers
-that float: the persona menu and the document drawer.
-
-## Shapes
-4 px badges, chips and inputs' inner parts · 6 px buttons and inputs · 8 px cards,
-panels and the composer.
+Spine 232 px + page (max 1000 px; Ask column 960 px with a 270 px notes column).
+Rules (1 px lines) separate sections; cards only for persona cards and the upload panel.
+Below 860 px the spine becomes a top bar with icon links (each has an accessible name).
 
 ## Components
-- **Button**: primary (filled accent, one per view), secondary (surface + hairline),
-  quiet (text only, for icon actions in rows). 40 px high (32 px `btn-sm` inside dense
-  rows). States: hover, focus-visible ring, active press, disabled, loading spinner.
-- **Input/select/textarea**: 40 px, hairline, accent border + ring on focus.
-- **Badge**: 4 px radius, hairline, transparent; optional coloured dot.
-- **Notice**: sunken background, hairline, icon carries the colour; danger/warning
-  variants tint the border and text.
-- **Citation chip** `[S1]`: accent tint, 13 px mono; pressed = filled accent.
-- **Question**: plain text with a left accent rule, not a chat bubble.
-- **Avatar**: neutral circle with initials; personas differ by name, not by colour.
-- **Table**: sentence-case headers on sunken, hairline rows, hover = sunken.
-- **Empty / loading / error / not found**: each has a written state.
-
-## Copy
-Plain and specific. Buttons are verbs ("Ask", "Compare", "Upload files"). Errors say
-what happened and what to do. No arrows after links, no exclamation marks, no hype
-words. Persona names (Alice, Bob, Carol) stay: they are the classic access-control cast
-and the API and tests use them.
+- **Buttons**: one filled primary per view (Ask, Compare, Sign in); secondary bordered;
+  quiet text buttons for row actions. 40–44 px.
+- **Composer and lab query**: a ruled line, serif 21 px, accent underline on focus.
+- **Footnote marker**: superscript number in the accent; pressed = filled.
+- **Persona card**: double rule on top, name in serif, a mono "call number" line.
+- **Status**: coloured dot + word. **Access**: icon + word, or the stamp if restricted.
+- **Empty / loading / error / not found**: written states in serif.
 
 ## Motion
-Colour and border changes only, 150 ms in / 120 ms out, under
-`(hover:hover) and (pointer:fine)`. No lifts, no pulses under
-`prefers-reduced-motion`. Spinners stay (they carry meaning).
+Colour and border transitions only, 150 ms in / 120 ms out, under
+`(hover:hover) and (pointer:fine)`. Reduced motion: no transitions, no pulse.
 
 ## Do / don't
-- Do keep one filled button per view. Don't add a second accent for "variety".
-- Do use hairlines. Don't put shadows on cards.
-- Do write states. Don't leave a blank table.
+- Do keep sources beside the claim. Don't move them back into cards under the answer.
+- Do use rules and whitespace. Don't add shadows to cards.
+- Do keep one accent. Don't colour personas.
 
 ## Known gaps
-- No custom illustration or logo beyond the favicon mark.
-- Charts on the usage page are a table, not a chart.
-- Dark mode follows the OS; there is no manual toggle.
+- The access table on sign-in names the one restricted sample document; it mirrors
+  `RESTRICTED_SEED_DOCUMENTS` in `app/demo.py` and must change with it.
+- The ledger is a table, not a chart. Dark mode follows the OS; no manual toggle.
+- The sample corpus still uses "Acme" as the company name.
