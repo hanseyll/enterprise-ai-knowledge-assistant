@@ -9,7 +9,7 @@ from app.api.deps import ContainerDep, PrincipalDep, RateLimited
 from app.api.schemas import ChunkOut, DocumentList, DocumentOut
 from app.core.config import IngestionMode
 from app.domain.entities import DocumentStatus, Visibility
-from app.domain.errors import FileTooLargeError
+from app.domain.errors import FileTooLargeError, PermissionDeniedError
 
 router = APIRouter(prefix="/v1/documents", tags=["documents"])
 
@@ -35,6 +35,8 @@ async def upload_document(
     allowed_groups: Annotated[str | None, Form(description="Comma-separated group ids")] = None,
     tags: Annotated[str | None, Form(description="Comma-separated tags")] = None,
 ) -> DocumentOut:
+    if not container.settings.uploads_enabled:
+        raise PermissionDeniedError("uploads are disabled on this deployment")
     limit = container.settings.max_upload_bytes
     data = await file.read(limit + 1)  # never buffer more than the limit
     if len(data) > limit:

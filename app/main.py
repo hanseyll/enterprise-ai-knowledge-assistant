@@ -11,10 +11,12 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app import __version__
 from app.api import middleware
-from app.api.routes import documents, health, query
+from app.api.routes import documents, health, query, session
+from app.api.spa import install_spa
 from app.container import Container, build_container
 from app.core.config import Settings, get_settings
 from app.core.logging import configure_logging
+from app.demo import seed_sample_corpus
 
 log = structlog.get_logger(__name__)
 
@@ -44,6 +46,8 @@ def create_app(settings: Settings | None = None, container: Container | None = N
         app.state.container = container or build_container(settings)
         if owned:
             await _check_vector_dimensions(app.state.container)
+        if settings.demo_seed_corpus:
+            await seed_sample_corpus(app.state.container)
         log.info(
             "startup",
             environment=settings.environment,
@@ -68,12 +72,17 @@ def create_app(settings: Settings | None = None, container: Container | None = N
             CORSMiddleware,
             allow_origins=settings.cors_origins,
             allow_methods=["GET", "POST", "DELETE"],
+            expose_headers=["X-Request-ID", "X-RateLimit-Limit", "X-RateLimit-Remaining"],
             allow_headers=["Authorization", "Content-Type", "X-Request-ID"],
         )
     middleware.install(app)
     app.include_router(health.router)
     app.include_router(documents.router)
     app.include_router(query.router)
+    app.include_router(session.router)
+    # Last: the UI's catch-all route must not shadow any API route.
+    if settings.frontend_dist is not None and install_spa(app, settings.frontend_dist):
+        log.info("ui.mounted", path=str(settings.frontend_dist))
     return app
 
 

@@ -274,3 +274,46 @@ class ErrorBody(BaseModel):
 
 class ErrorResponse(BaseModel):
     error: ErrorBody
+
+
+class ServiceInfo(BaseModel):
+    version: str
+    environment: str
+    embedding_model: str
+    chat_model: str
+    offline_providers: bool
+    search_modes: list[SearchMode]
+    default_search_mode: SearchMode
+    uploads_enabled: bool
+    max_upload_mb: int
+    demo_auth_enabled: bool
+
+
+class MeOut(BaseModel):
+    user_id: str
+    tenant_id: str
+    roles: list[str]
+    groups: list[str]
+    can_upload: bool
+
+
+class PersonaOut(BaseModel):
+    id: str
+    name: str
+    title: str
+    description: str
+    roles: list[str]
+    groups: list[str]
+
+
+class DemoTokenRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    persona: str = Field(min_length=1, max_length=50)
+
+
+class DemoTokenResponse(BaseModel):
+    access_token: str
+    token_type: str = "bearer"  # noqa: S105 - OAuth 2 token type, not a secret
+    expires_in: int
+    persona: str

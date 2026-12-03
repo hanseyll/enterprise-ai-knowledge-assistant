@@ -117,6 +117,21 @@ class Settings(BaseSettings):
     # JSON object: {"model": {"input": usd_per_1m, "output": usd_per_1m}}; merged over defaults.
     pricing_overrides: dict[str, dict[str, float]] = Field(default_factory=dict)
 
+    # --- public demo / web UI ---
+    # DEMO_AUTH_ENABLED exposes POST /v1/demo/token, which mints short-lived tokens for a
+    # fixed set of server-defined personas (never for caller-chosen claims). It replaces an
+    # identity provider for a public portfolio demo only; leave it off for real tenants.
+    demo_auth_enabled: bool = False
+    demo_tenant_id: str = "acme"
+    demo_token_ttl_minutes: int = Field(default=60, ge=5, le=24 * 60)
+    # Ingest data/sample_corpus into the demo tenant at startup (idempotent: SHA-256 dedup).
+    demo_seed_corpus: bool = False
+    demo_corpus_dir: Path = Path("./data/sample_corpus")
+    # Allows turning uploads off for a public deployment (queries stay available).
+    uploads_enabled: bool = True
+    # Built web UI (frontend/dist). Served at / when the directory exists.
+    frontend_dist: Path | None = Path("./frontend/dist")
+
     @field_validator("openai_api_key", "openai_base_url", "redis_url", mode="before")
     @classmethod
     def _blank_is_unset(cls, value: object) -> object:

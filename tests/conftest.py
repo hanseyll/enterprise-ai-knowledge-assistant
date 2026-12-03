@@ -41,6 +41,7 @@ def make_settings(**overrides: Any) -> Settings:
         "rate_limit_per_minute": 1000,
         "log_json": False,
         "redis_url": None,
+        "frontend_dist": None,  # tests never depend on a local UI build
     }
     values.update(overrides)
     return Settings(_env_file=None, **values)  # type: ignore[call-arg]
