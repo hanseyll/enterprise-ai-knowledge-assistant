@@ -5,7 +5,7 @@ from uuid import UUID
 
 from fastapi import APIRouter, BackgroundTasks, File, Form, Query, UploadFile, status
 
-from app.api.deps import ContainerDep, PrincipalDep, RateLimited
+from app.api.deps import ContainerDep, PrincipalDep, RateLimited, charge_upload_quotas
 from app.api.schemas import ChunkOut, DocumentList, DocumentOut
 from app.core.config import IngestionMode
 from app.domain.entities import DocumentStatus, Visibility
@@ -41,6 +41,11 @@ async def upload_document(
     data = await file.read(limit + 1)  # never buffer more than the limit
     if len(data) > limit:
         raise FileTooLargeError(f"file exceeds the {container.settings.max_upload_mb} MB limit")
+    if not principal.can_write:
+        raise PermissionDeniedError("uploading documents requires the editor or admin role")
+    if container.settings.uploads_force_private:
+        visibility, allowed_groups = Visibility.PRIVATE, None
+    await charge_upload_quotas(container, principal)
     document = await container.documents.upload(
         principal,
         filename=file.filename or "upload",

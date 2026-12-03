@@ -171,6 +171,15 @@ class SqlDocumentRepository:
     async def delete(self, document_id: UUID) -> None:
         await self._s.execute(delete(DocumentRow).where(DocumentRow.id == document_id))
 
+    async def list_created_before(
+        self, cutoff: datetime, *, exclude_owner_ids: Sequence[str], limit: int
+    ) -> list[Document]:
+        stmt = select(DocumentRow).where(DocumentRow.created_at < cutoff)
+        if exclude_owner_ids:
+            stmt = stmt.where(DocumentRow.owner_id.not_in(list(exclude_owner_ids)))
+        rows = (await self._s.scalars(stmt.order_by(DocumentRow.created_at).limit(limit))).all()
+        return [_to_document(r) for r in rows]
+
     async def claim_next(self, *, max_attempts: int, lease_seconds: int) -> Document | None:
         # Jobs whose worker died after the final attempt would otherwise stay "processing".
         await self._s.execute(

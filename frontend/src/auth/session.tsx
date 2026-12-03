@@ -4,6 +4,19 @@ import type { Me, Persona, ServiceInfo } from "../api/types";
 
 // sessionStorage, not localStorage: the token dies with the tab and is not shared across tabs.
 const STORAGE_KEY = "knowledge-assistant.session";
+// Every demo sign-in is a new identity on the server, so the tab keeps one token per persona:
+// switching back to a persona returns to the same identity and its private uploads.
+const PERSONA_TOKENS_KEY = "knowledge-assistant.persona-tokens";
+
+type PersonaTokens = Record<string, { token: string; expiresAt: number }>;
+
+function readPersonaTokens(): PersonaTokens {
+  try {
+    return JSON.parse(sessionStorage.getItem(PERSONA_TOKENS_KEY) ?? "{}") as PersonaTokens;
+  } catch {
+    return {};
+  }
+}
 
 interface StoredSession {
   token: string;
@@ -56,6 +69,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
 
   const signOut = useCallback(() => {
     sessionStorage.removeItem(STORAGE_KEY);
+    sessionStorage.removeItem(PERSONA_TOKENS_KEY);
     setToken(null);
     setMe(null);
     setPersonaId(null);
@@ -102,8 +116,22 @@ export function SessionProvider({ children }: { children: ReactNode }) {
 
   const signInAsPersona = useCallback(
     async (id: string) => {
+      const cached = readPersonaTokens()[id];
+      if (cached && cached.expiresAt - Date.now() > 60_000) {
+        try {
+          await establish(cached.token, id, cached.expiresAt);
+          return;
+        } catch {
+          // Rejected (e.g. the server's secret changed): fall through to a fresh token.
+        }
+      }
       const issued = await api.demoToken(id);
-      await establish(issued.access_token, id, Date.now() + issued.expires_in * 1000);
+      const expiresAt = Date.now() + issued.expires_in * 1000;
+      await establish(issued.access_token, id, expiresAt);
+      sessionStorage.setItem(
+        PERSONA_TOKENS_KEY,
+        JSON.stringify({ ...readPersonaTokens(), [id]: { token: issued.access_token, expiresAt } } satisfies PersonaTokens),
+      );
     },
     [establish],
   );

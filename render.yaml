@@ -1,0 +1,64 @@
+# Render Blueprint for the public demo (docs/DEPLOYMENT.md, "Public demo on Render + Neon").
+# One web service runs the API, the web UI and inline ingestion; PostgreSQL + pgvector is
+# external (Neon). Secrets marked `sync: false` are entered in the Render dashboard when the
+# Blueprint is created and never live in this repository.
+services:
+  - type: web
+    name: knowledge-assistant
+    runtime: docker
+    plan: free
+    region: virginia  # keep it next to the Neon region (aws-us-east-1)
+    dockerfilePath: ./Dockerfile
+    # Migrations are idempotent, so running them on every start is safe; then the API.
+    dockerCommand: >-
+      sh -c "alembic upgrade head &&
+      exec uvicorn app.main:app --host 0.0.0.0 --port 8000 --proxy-headers --no-server-header"
+    healthCheckPath: /health/live
+    autoDeploy: true
+    envVars:
+      - key: PORT
+        value: "8000"
+      # uvicorn reads this: trust X-Forwarded-For from Render's proxy (per-IP sign-in limit).
+      - key: FORWARDED_ALLOW_IPS
+        value: "*"
+      - key: ENVIRONMENT
+        value: production
+      - key: LOG_JSON
+        value: "true"
+      - key: JWT_SECRET
+        generateValue: true
+      # Neon *direct* connection string (not the -pooler host); postgres:// URLs with
+      # sslmode/channel_binding are accepted and converted for asyncpg.
+      - key: DATABASE_URL
+        sync: false
+      - key: OPENAI_API_KEY
+        sync: false
+      - key: EMBEDDING_PROVIDER
+        value: openai
+      - key: CHAT_PROVIDER
+        value: openai
+      - key: INGESTION_MODE
+        value: inline
+      - key: DEMO_AUTH_ENABLED
+        value: "true"
+      - key: DEMO_SEED_CORPUS
+        value: "true"
+      # --- public upload protections ---
+      - key: UPLOADS_ENABLED
+        value: "true"
+      - key: UPLOADS_FORCE_PRIVATE
+        value: "true"
+      - key: UPLOAD_RETENTION_HOURS
+        value: "24"
+      - key: MAX_UPLOAD_MB
+        value: "2"
+      - key: UPLOADS_PER_USER_PER_DAY
+        value: "5"
+      - key: DAILY_UPLOAD_CAP
+        value: "100"
+      - key: DAILY_QUERY_CAP
+        value: "1000"
+      - key: RATE_LIMIT_PER_MINUTE
+        value: "10"
+      - key: DEMO_TOKENS_PER_IP_PER_HOUR
+        value: "30"

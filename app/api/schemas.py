@@ -286,6 +286,9 @@ class ServiceInfo(BaseModel):
     default_search_mode: SearchMode
     uploads_enabled: bool
     max_upload_mb: int
+    uploads_private: bool = Field(description="Uploads are visible only to the uploader")
+    upload_retention_hours: int | None = Field(description="Uploads are deleted after this")
+    uploads_per_day: int | None = Field(description="Per-user daily upload limit")
     demo_auth_enabled: bool
 
 

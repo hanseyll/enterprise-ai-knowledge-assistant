@@ -17,6 +17,7 @@ Last updated: 2026-12-02. Verified status only: anything not executed is marked 
 | 9. Framework comparison | Done | LangChain LCEL pipeline over the same retriever; comparison doc |
 | 10. Portfolio | Done | README, architecture diagrams, 9 ADRs, API docs, learning notes, screenshots, CI workflow. **Not pushed to GitHub** |
 
+| 12. Public deployment config | Done (not deployed) | Protections for public uploads (per-visitor identities, forced-private uploads, 24 h retention, daily quotas, per-IP demo sign-in limit), Neon URL handling, `render.yaml`, Render + Neon guide. Rehearsed locally in production mode; real OpenAI calls blocked by the account's credit (see below) |
 | 11. Web UI | Done (local) | React + TypeScript + Vite UI served by FastAPI; demo sign-in with server-defined personas, sample-corpus seed, uploads switch (ADR 0010). Verified in a browser; 17 Vitest tests; CI job; the Docker image builds and serves the UI. **Not deployed yet** |
 
 ## Test results (last run in the development environment)
@@ -24,11 +25,11 @@ Last updated: 2026-12-02. Verified status only: anything not executed is marked 
 Environment: Windows 11, Python 3.14.0, Docker Desktop 4.49 (engine 28.5.1), no OpenAI key.
 
 ```
-pytest            -> 140 passed (with TEST_DATABASE_URL; 132 passed, 8 skipped without)
-frontend          -> npm test: 17 passed (Vitest); npm run build (tsc strict + Vite) passes
+pytest            -> 160 passed (with TEST_DATABASE_URL; 151 passed, 9 skipped without)
+frontend          -> npm test: 19 passed (Vitest); npm run build (tsc strict + Vite) passes
 ruff check .      -> All checks passed
 ruff format       -> all files formatted
-mypy (strict)     -> Success: no issues found in 54 source files
+mypy (strict)     -> Success: no issues found in 58 source files
 ```
 
 - PostgreSQL + pgvector integration suite (`tests/integration/test_postgres.py`, 8 tests):
@@ -47,6 +48,17 @@ mypy (strict)     -> Success: no issues found in 54 source files
   document with the cited chunk highlighted; Bob opening Carol's citation gets a clear
   "not available" message (the API returns 404). Alice uploaded a file via drag and drop
   and it reached Ready. Usage logged the query. The Vite dev proxy works.
+- Render rehearsal: the Docker image run with `render.yaml`'s command and environment
+  (`ENVIRONMENT=production`, OpenAI providers, inline ingestion, all upload protections)
+  against a fresh Postgres database given as a Neon-style `postgresql://…?sslmode=…&channel_binding=…`
+  URL. Verified: the production guards pass, migrations run, the URL is converted for
+  asyncpg, `/health/ready` reports the database, the UI is served, each demo sign-in gets
+  its own identity, an upload sent as "tenant" is stored private and is invisible to a
+  second Alice, `/v1/info` reports the policy, the per-IP sign-in limit allows 30 and
+  rejects the 31st (and trusts `X-Forwarded-For` as configured), startup takes ~2 s.
+  **Not verified:** any answer from OpenAI. The key in `.env` authenticates, but the
+  account returns `429 insufficient_quota` (no credit). Locally, Docker traffic to OpenAI
+  also had to trust the Kaspersky HTTPS-scanning root (a property of this PC, not the app).
 - End-to-end run over HTTP (uvicorn, in-memory backend, offline providers) with
   `scripts/demo.py`: 10 documents ingested, cited answers, abstention on an unanswerable
   question, ACL check passed (restricted pricing doc hidden from a viewer without the
@@ -54,6 +66,19 @@ mypy (strict)     -> Success: no issues found in 54 source files
 
 ## Bugs found and fixed through verification
 
+- **Inline mode never retried transient failures** (found in the Render rehearsal): a
+  provider error scheduled a retry, but only the separate worker process polls the queue,
+  so with `INGESTION_MODE=inline` documents stayed `pending` forever. The API now runs the
+  same queue poller in inline mode.
+- **The sample corpus could not recover from a failed first start**: seeding skipped
+  documents that already existed, so ones that ended `failed` (e.g. no OpenAI credit yet)
+  stayed failed, and on an ephemeral disk their stored files were gone too. Seeding now
+  restores the file from the corpus and re-queues failed sample documents. A missing
+  stored file is now a permanent, clearly worded failure instead of three retries of an
+  "internal error".
+- **Seeding blocked startup** (~40 s with failing embedding calls, potentially minutes if
+  the provider hangs), long enough to fail a platform health check. It now runs in the
+  background; startup takes ~2 s.
 - **Every vector write and similarity query failed on PostgreSQL**: the engine registered
   pgvector's asyncpg binary codec *and* used pgvector's SQLAlchemy `Vector` type, which
   had already encoded the value as text ("expected list or ndarray"). The codec
@@ -78,11 +103,12 @@ mypy (strict)     -> Success: no issues found in 54 source files
 
 ## Remaining tasks (need resources not available in the build environment)
 
-1. Run the evaluation with OpenAI models and Ragas (`--ragas`) and publish the numbers
-   next to the offline baseline; recalibrate `SIMILARITY_THRESHOLD` for
+1. Add credit to the OpenAI account (the configured key returns `insufficient_quota`),
+   then run the evaluation with OpenAI models and Ragas (`--ragas`) and publish the
+   numbers next to the offline baseline; recalibrate `SIMILARITY_THRESHOLD` for
    `text-embedding-3-small`.
-2. Deployment (Neon Postgres + Render/Railway/Fly) with the public demo settings in
-   docs/DEPLOYMENT.md, an OpenAI spend cap and an uploads policy.
+2. Deploy: create the Neon project and the Render Blueprint (docs/DEPLOYMENT.md), set the
+   OpenAI project budget, and check the live URL.
 
 ## Technical debt
 

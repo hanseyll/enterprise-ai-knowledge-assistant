@@ -5,6 +5,7 @@ from __future__ import annotations
 import contextlib
 import hashlib
 from collections.abc import Sequence
+from datetime import datetime
 from uuid import UUID
 
 import structlog
@@ -111,6 +112,31 @@ class DocumentService:
         with contextlib.suppress(FileNotFoundError):
             await self._storage.delete(document.storage_key)
         log.info("document.deleted", document_id=str(document_id))
+
+    async def purge_created_before(
+        self, cutoff: datetime, *, keep_owner_ids: Sequence[str] = (), batch_size: int = 100
+    ) -> int:
+        """Retention: delete documents (rows, chunks, stored files) created before
+        ``cutoff`` in every tenant, except those owned by ``keep_owner_ids``. A system
+        operation, so it takes no principal; never expose it through the API."""
+        purged = 0
+        while True:
+            async with self._uow_factory() as uow:
+                batch = await uow.documents.list_created_before(
+                    cutoff, exclude_owner_ids=keep_owner_ids, limit=batch_size
+                )
+                for document in batch:
+                    await uow.documents.delete(document.id)
+                await uow.commit()
+            for document in batch:
+                with contextlib.suppress(FileNotFoundError):
+                    await self._storage.delete(document.storage_key)
+            purged += len(batch)
+            if len(batch) < batch_size:
+                break
+        if purged:
+            log.info("documents.purged", count=purged, cutoff=cutoff.isoformat())
+        return purged
 
     async def reprocess(self, principal: Principal, document_id: UUID) -> Document:
         async with self._uow_factory() as uow:

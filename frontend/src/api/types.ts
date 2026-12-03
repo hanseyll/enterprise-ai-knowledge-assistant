@@ -14,6 +14,11 @@ export interface ServiceInfo {
   default_search_mode: SearchMode;
   uploads_enabled: boolean;
   max_upload_mb: number;
+  /** Uploads are forced to "only me", whatever the form says. */
+  uploads_private: boolean;
+  /** Uploads are deleted after this many hours (null: kept). */
+  upload_retention_hours: number | null;
+  uploads_per_day: number | null;
   demo_auth_enabled: boolean;
 }
 

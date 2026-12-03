@@ -5,7 +5,7 @@ from typing import Annotated, Literal
 
 from fastapi import APIRouter, Query
 
-from app.api.deps import ContainerDep, PrincipalDep, RateLimited
+from app.api.deps import ContainerDep, DailyQueryQuota, PrincipalDep, RateLimited
 from app.api.schemas import (
     QueryRequest,
     QueryResponse,
@@ -25,7 +25,7 @@ router = APIRouter(prefix="/v1", tags=["knowledge"])
 @router.post(
     "/search",
     response_model=SearchResponse,
-    dependencies=[RateLimited],
+    dependencies=[RateLimited, DailyQueryQuota],
     summary="Retrieval only: ranked chunks with scores (no LLM generation)",
 )
 async def search(
@@ -54,7 +54,7 @@ async def search(
 @router.post(
     "/query",
     response_model=QueryResponse,
-    dependencies=[RateLimited],
+    dependencies=[RateLimited, DailyQueryQuota],
     summary="Ask a question; returns a grounded answer with verifiable citations",
 )
 async def query(

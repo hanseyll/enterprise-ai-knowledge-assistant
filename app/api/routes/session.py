@@ -3,12 +3,13 @@ optional demo sign-in (server-defined personas, see app/demo.py)."""
 
 from __future__ import annotations
 
+import secrets
 from datetime import timedelta
 
-from fastapi import APIRouter
+from fastapi import APIRouter, Request
 
 from app import __version__
-from app.api.deps import ContainerDep, PrincipalDep
+from app.api.deps import ContainerDep, PrincipalDep, enforce_quota
 from app.api.schemas import (
     DemoTokenRequest,
     DemoTokenResponse,
@@ -40,6 +41,9 @@ async def info(container: ContainerDep) -> ServiceInfo:
         default_search_mode=s.search_mode,
         uploads_enabled=s.uploads_enabled,
         max_upload_mb=s.max_upload_mb,
+        uploads_private=s.uploads_force_private,
+        upload_retention_hours=s.upload_retention_hours or None,
+        uploads_per_day=s.uploads_per_user_per_day or None,
         demo_auth_enabled=s.demo_auth_enabled,
     )
 
@@ -82,16 +86,28 @@ async def personas(container: ContainerDep) -> list[PersonaOut]:
     response_model=DemoTokenResponse,
     summary="Short-lived token for a demo persona (if enabled)",
 )
-async def demo_token(container: ContainerDep, body: DemoTokenRequest) -> DemoTokenResponse:
+async def demo_token(
+    container: ContainerDep, body: DemoTokenRequest, request: Request
+) -> DemoTokenResponse:
     _require_demo(container)
     persona = get_persona(body.persona)
     if persona is None:
         raise NotFoundError(f"unknown persona {body.persona!r}")
     settings = container.settings
+    client_ip = request.client.host if request.client else "unknown"
+    await enforce_quota(
+        container,
+        f"demo-token:{client_ip}",
+        limit=settings.demo_tokens_per_ip_per_hour,
+        window_seconds=3600,
+        message="too many demo sign-ins from this address; try again later",
+    )
     ttl = timedelta(minutes=settings.demo_token_ttl_minutes)
     token = create_access_token(
         settings,
-        user_id=persona.id,
+        # One identity per sign-in: visitors share a persona's roles and groups, never its
+        # documents or per-user quotas (ADR 0010).
+        user_id=f"{persona.id}-{secrets.token_hex(4)}",
         tenant_id=settings.demo_tenant_id,
         roles=persona.roles,
         groups=persona.groups,

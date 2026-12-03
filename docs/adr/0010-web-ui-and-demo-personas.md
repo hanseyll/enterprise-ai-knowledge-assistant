@@ -26,6 +26,16 @@ corporate identity provider (ADR 0005 assumes one).
   header (no cookies, so no CSRF surface). The UI returns to sign-in on 401 or expiry.
 - **Public-deployment switches:** `DEMO_SEED_CORPUS` (idempotent sample-corpus ingestion at
   startup) and `UPLOADS_ENABLED` (turn uploads off and keep querying).
+- **One identity per sign-in:** each demo token gets a fresh subject (`carol-3f9c1a2e`)
+  with the persona's roles and groups. A persona is a set of claims, not an account, so
+  visitors share what Carol may read but never each other's uploads or per-user quotas.
+  The UI keeps one token per persona per tab so switching personas returns to the same
+  identity.
+- **Public uploads (amended):** with uploads open to the public, `UPLOADS_FORCE_PRIVATE`
+  stores every upload as `private`, `UPLOAD_RETENTION_HOURS` purges uploads (not the seed
+  corpus) in a background task, and daily per-identity and deployment-wide quotas bound
+  LLM spend (docs/DEPLOYMENT.md). The quotas reuse the `RateLimiter` port with a 24 h
+  fixed window.
 
 ## Consequences
 + A visitor can try the product, including the ACL behaviour, without an account.
@@ -33,5 +43,8 @@ corporate identity provider (ADR 0005 assumes one).
 - Demo sign-in is *not* authentication: anyone can become any persona. It must stay off
   for real tenants, which use an IdP (RS256/JWKS, ADR 0005). Seeded documents are owned by
   a separate user, so editor personas can upload but cannot delete the sample corpus.
+- Per-identity quotas can be sidestepped by signing in again; the deployment-wide daily
+  caps and the OpenAI project budget are the actual ceiling. Retention deletes across all
+  tenants, which is only acceptable because a demo deployment has no real tenants.
 - `sessionStorage` is readable by injected script; the UI renders all API text as text
   (no `dangerouslySetInnerHTML`), and a Content-Security-Policy header is on the roadmap.

@@ -132,6 +132,20 @@ class Settings(BaseSettings):
     # Built web UI (frontend/dist). Served at / when the directory exists.
     frontend_dist: Path | None = Path("./frontend/dist")
 
+    # --- public upload protections (0 = no limit / keep forever) ---
+    # Every upload becomes visibility=private, whatever the form says: on a public demo one
+    # visitor's file must never reach another visitor's answers.
+    uploads_force_private: bool = False
+    # Delete uploaded documents (not the seed corpus) older than this, rows and files.
+    upload_retention_hours: int = Field(default=0, ge=0)
+    upload_cleanup_interval_seconds: int = Field(default=600, ge=30)
+    uploads_per_user_per_day: int = Field(default=0, ge=0)
+    # Deployment-wide daily ceilings: a hard stop on spend whatever the number of visitors.
+    daily_upload_cap: int = Field(default=0, ge=0)
+    daily_query_cap: int = Field(default=0, ge=0)
+    # Per client IP; behind a proxy run uvicorn with --proxy-headers (see docs/DEPLOYMENT.md).
+    demo_tokens_per_ip_per_hour: int = Field(default=30, ge=0)
+
     @field_validator("openai_api_key", "openai_base_url", "redis_url", mode="before")
     @classmethod
     def _blank_is_unset(cls, value: object) -> object:
@@ -139,6 +153,28 @@ class Settings(BaseSettings):
         if isinstance(value, str) and not value.strip():
             return None
         return value
+
+    @field_validator("database_url", mode="after")
+    @classmethod
+    def _asyncpg_url(cls, value: str) -> str:
+        """Accept the URLs hosted Postgres providers hand out (Neon, Render, Supabase).
+
+        ``postgres://`` / ``postgresql://`` gain the asyncpg driver; libpq-only query
+        parameters are translated (``sslmode`` -> ``ssl``) or dropped (``channel_binding``),
+        since asyncpg rejects them.
+        """
+        scheme, sep, rest = value.partition("://")
+        if not sep or scheme not in {"postgres", "postgresql", "postgresql+asyncpg"}:
+            return value
+        base, qsep, query = rest.partition("?")
+        params: list[str] = []
+        for pair in filter(None, query.split("&")):
+            key, _, val = pair.partition("=")
+            if key == "channel_binding":
+                continue
+            params.append(f"ssl={val}" if key == "sslmode" else pair)
+        url = f"postgresql+asyncpg://{base}"
+        return f"{url}?{'&'.join(params)}" if qsep and params else url
 
     @property
     def max_upload_bytes(self) -> int:

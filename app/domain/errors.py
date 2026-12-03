@@ -56,6 +56,6 @@ class ProviderError(DomainError):
 class RateLimitExceededError(DomainError):
     code = "rate_limited"
 
-    def __init__(self, retry_after_seconds: int) -> None:
-        super().__init__("rate limit exceeded")
+    def __init__(self, retry_after_seconds: int, message: str = "rate limit exceeded") -> None:
+        super().__init__(message)
         self.retry_after_seconds = retry_after_seconds

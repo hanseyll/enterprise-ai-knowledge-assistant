@@ -96,6 +96,8 @@ class IngestionService:
             chunks = await self._build_chunks(document, extracted)
         except ExtractionError as exc:  # permanent: retrying cannot help
             return await self._fail(document, str(exc), bound)
+        except FileNotFoundError:  # e.g. an ephemeral disk was reset; also permanent
+            return await self._fail(document, "the stored file is missing; upload it again", bound)
         except ProviderError as exc:  # transient: retry with backoff
             return await self._retry_or_fail(document, str(exc), bound)
         except Exception as exc:

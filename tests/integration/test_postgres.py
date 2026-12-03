@@ -242,3 +242,39 @@ async def test_end_to_end_api_and_usage(pg_container: Container) -> None:
             until=datetime.now(UTC) + timedelta(days=1),
         )
     assert rows[0].queries == 1
+
+
+async def test_retention_purge_spans_tenants_and_keeps_excluded_owners(
+    pg_container: Container,
+) -> None:
+    ids = await seed(pg_container)  # owned by alice
+    theirs = await pg_container.documents.upload(
+        MALLORY,
+        filename="other-tenant.txt",
+        data=b"another tenant's upload",
+        title=None,
+        visibility=Visibility.PRIVATE,
+        allowed_groups=(),
+        tags=(),
+    )
+    async with pg_container.uow_factory() as uow:
+        await uow._session.execute(
+            text("UPDATE documents SET created_at = now() - interval '2 days'")
+        )
+        await uow.commit()
+    cutoff = datetime.now(UTC) - timedelta(days=1)
+    # alice's documents stand in for the seed corpus here
+    purged = await pg_container.documents.purge_created_before(
+        cutoff, keep_owner_ids=("alice",), batch_size=1
+    )
+    assert purged == 1
+    async with pg_container.uow_factory() as uow:
+        left = await uow.documents.list_created_before(
+            datetime.now(UTC), exclude_owner_ids=(), limit=100
+        )
+        assert {str(d.id) for d in left} == set(ids.values())
+        assert await uow.documents.get(theirs.id, "evilcorp") is None
+        chunks = await uow._session.scalar(
+            text("SELECT count(*) FROM chunks WHERE document_id = :id"), {"id": theirs.id}
+        )
+        assert chunks == 0

@@ -2,8 +2,11 @@
 
 from __future__ import annotations
 
+import asyncio
+import contextlib
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
+from typing import Any
 
 import structlog
 from fastapi import FastAPI
@@ -14,9 +17,11 @@ from app.api import middleware
 from app.api.routes import documents, health, query, session
 from app.api.spa import install_spa
 from app.container import Container, build_container
-from app.core.config import Settings, get_settings
+from app.core.config import IngestionMode, Settings, get_settings
 from app.core.logging import configure_logging
 from app.demo import seed_sample_corpus
+from app.retention import retention_loop
+from app.workers.ingestion_worker import poll_queue
 
 log = structlog.get_logger(__name__)
 
@@ -36,6 +41,13 @@ async def _check_vector_dimensions(container: Container) -> None:
         )
 
 
+async def _seed(container: Container) -> None:
+    try:
+        await seed_sample_corpus(container)
+    except Exception:  # never take the API down because the demo corpus failed
+        log.exception("demo.seed_failed")
+
+
 def create_app(settings: Settings | None = None, container: Container | None = None) -> FastAPI:
     settings = settings or get_settings()
     configure_logging(settings.log_level, json=settings.log_json)
@@ -46,8 +58,18 @@ def create_app(settings: Settings | None = None, container: Container | None = N
         app.state.container = container or build_container(settings)
         if owned:
             await _check_vector_dimensions(app.state.container)
+        background: list[asyncio.Task[Any]] = []
+        stop = asyncio.Event()
         if settings.demo_seed_corpus:
-            await seed_sample_corpus(app.state.container)
+            # In the background: startup (and the platform's health check) must not wait
+            # for embedding calls; queries see the corpus as documents become ready.
+            background.append(asyncio.create_task(_seed(app.state.container)))
+        if settings.upload_retention_hours > 0:
+            background.append(asyncio.create_task(retention_loop(app.state.container)))
+        if owned and settings.ingestion_mode is IngestionMode.INLINE:
+            # No worker process in inline mode: the API itself runs due retries, otherwise a
+            # transient provider error would leave documents pending forever.
+            background.append(asyncio.create_task(poll_queue(app.state.container, stop)))
         log.info(
             "startup",
             environment=settings.environment,
@@ -55,6 +77,12 @@ def create_app(settings: Settings | None = None, container: Container | None = N
             chat_model=app.state.container.chat_model.model,
         )
         yield
+        stop.set()
+        for task in background:
+            task.cancel()
+        for task in background:
+            with contextlib.suppress(asyncio.CancelledError):
+                await task
         if owned:
             await app.state.container.aclose()
 

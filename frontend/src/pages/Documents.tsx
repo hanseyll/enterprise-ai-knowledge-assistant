@@ -5,7 +5,7 @@ import { useSession } from "../auth/session";
 import { StatusBadge, VisibilityBadge } from "../components/badges";
 import { DocumentDrawer } from "../components/DocumentDrawer";
 import { InfoIcon, RefreshIcon, TrashIcon, UploadIcon } from "../components/icons";
-import { formatBytes, formatDate } from "../lib/format";
+import { formatBytes, formatDate, uploadPolicy } from "../lib/format";
 
 const ACCEPT = ".pdf,.docx,.txt,.md,.markdown";
 const POLL_MS = 1500;
@@ -34,7 +34,8 @@ function UploadPanel({ onUploaded }: { onUploaded: (d: DocumentOut) => void }) {
         continue;
       }
       try {
-        onUploaded(await api.upload(file, { visibility, groups: visibility === "restricted" ? split(groups) : [], tags: split(tags) }));
+        const effective: Visibility = info?.uploads_private ? "private" : visibility;
+        onUploaded(await api.upload(file, { visibility: effective, groups: effective === "restricted" ? split(groups) : [], tags: split(tags) }));
         ok++;
       } catch (e) {
         errors.push(`${file.name}: ${describeError(e)}`);
@@ -74,15 +75,23 @@ function UploadPanel({ onUploaded }: { onUploaded: (d: DocumentOut) => void }) {
           <input ref={input} type="file" accept={ACCEPT} multiple hidden onChange={(e) => void upload(e.target.files)} />
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-          <label className="field">
-            Who can read it
-            <select className="select" value={visibility} onChange={(e) => setVisibility(e.target.value as Visibility)}>
-              <option value="tenant">Everyone in the organization</option>
-              <option value="restricted">Only specific groups</option>
-              <option value="private">Only me</option>
-            </select>
-          </label>
-          {visibility === "restricted" && (
+          {info?.uploads_private ? (
+            <div className="notice small" role="note">
+              <span>
+                <strong>Private to you.</strong> {uploadPolicy(info)}
+              </span>
+            </div>
+          ) : (
+            <label className="field">
+              Who can read it
+              <select className="select" value={visibility} onChange={(e) => setVisibility(e.target.value as Visibility)}>
+                <option value="tenant">Everyone in the organization</option>
+                <option value="restricted">Only specific groups</option>
+                <option value="private">Only me</option>
+              </select>
+            </label>
+          )}
+          {!info?.uploads_private && visibility === "restricted" && (
             <label className="field">
               Groups (comma-separated)
               <input className="input" value={groups} onChange={(e) => setGroups(e.target.value)} placeholder="sales, finance" />

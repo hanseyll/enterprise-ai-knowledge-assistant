@@ -18,6 +18,9 @@ const INFO: ServiceInfo = {
   default_search_mode: "hybrid",
   uploads_enabled: true,
   max_upload_mb: 20,
+  uploads_private: false,
+  upload_retention_hours: null,
+  uploads_per_day: null,
   demo_auth_enabled: true,
 };
 
@@ -45,6 +48,15 @@ const ANSWER: QueryResponse = {
   flags: [],
   request_id: "req-1",
   retrieved: null,
+};
+
+const ALICE: Persona = {
+  id: "alice",
+  name: "Alice Moreno",
+  title: "People Ops · Editor",
+  description: "Can upload documents.",
+  roles: ["editor"],
+  groups: ["hr"],
 };
 
 function renderApp() {
@@ -104,5 +116,57 @@ describe("App", () => {
     mockApi({ "GET /v1/info": () => ({ body: { ...INFO, demo_auth_enabled: false } }) });
     renderApp();
     expect(await screen.findByLabelText("Access token")).toBeInTheDocument();
+  });
+
+  it("keeps one identity per persona when switching back and forth", async () => {
+    let issued = 0;
+    const { calls } = mockApi({
+      "GET /v1/info": () => ({ body: INFO }),
+      "GET /v1/demo/personas": () => ({ body: [ALICE, CAROL] }),
+      "POST /v1/demo/token": (call) => {
+        issued += 1;
+        const persona = (call.body as { persona: string }).persona;
+        return { body: { access_token: `${TOKEN}${issued}`, token_type: "bearer", expires_in: 3600, persona } };
+      },
+      "GET /v1/me": (call) => ({
+        body: { user_id: `visitor-${call.headers.Authorization}`, tenant_id: "acme", roles: ["viewer"], groups: [], can_upload: false },
+      }),
+    });
+    renderApp();
+    const user = userEvent.setup();
+
+    await user.click(await screen.findByRole("button", { name: /Alice Moreno/ }));
+    async function switchTo(name: RegExp) {
+      await user.click(await screen.findByRole("button", { expanded: false }));
+      await user.click(screen.getByRole("menuitem", { name }));
+      await waitFor(() => expect(screen.queryByRole("menu")).toBeNull());
+    }
+    await switchTo(/Carol Diaz/);
+    await switchTo(/Alice Moreno/);
+
+    // Two personas, two tokens: returning to Alice reuses hers instead of a new identity.
+    expect(calls.filter((c) => c.path === "/v1/demo/token").map((c) => c.body)).toEqual([{ persona: "alice" }, { persona: "carol" }]);
+    const lastMe = calls.filter((c) => c.path === "/v1/me").at(-1)!;
+    expect(lastMe.headers.Authorization).toBe(`Bearer ${TOKEN}1`);
+  });
+
+  it("tells visitors their uploads are private and temporary", async () => {
+    sessionStorage.setItem(
+      "knowledge-assistant.session",
+      JSON.stringify({ token: TOKEN, personaId: "alice", expiresAt: Date.now() + 60_000 }),
+    );
+    mockApi({
+      "GET /v1/info": () => ({ body: { ...INFO, uploads_private: true, upload_retention_hours: 24, uploads_per_day: 5 } }),
+      "GET /v1/demo/personas": () => ({ body: [ALICE] }),
+      "GET /v1/me": () => ({ body: { user_id: "alice-1a2b", tenant_id: "acme", roles: ["editor"], groups: ["hr"], can_upload: true } }),
+      "GET /v1/documents": () => ({ body: { items: [], limit: 200, offset: 0 } }),
+    });
+    renderApp();
+    await userEvent.click(await screen.findByRole("link", { name: /Documents/ }));
+    const note = await screen.findByRole("note");
+    expect(note).toHaveTextContent("Private to you.");
+    expect(note).toHaveTextContent("deleted after 24 hours");
+    expect(note).toHaveTextContent("5 uploads per day");
+    expect(screen.queryByLabelText("Who can read it")).toBeNull();
   });
 });

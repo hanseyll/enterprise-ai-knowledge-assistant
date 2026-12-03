@@ -215,9 +215,9 @@ cd frontend; npm ci; npm test; npm run build
 ```
 
 The test suite uses deterministic adapters and a mocked OpenAI HTTP transport. No test calls
-a paid API. Web UI: **17 tests** (citation rendering, API client errors and 401
-handling, persona sign-in flow). Last local backend run: **140 passed** with `TEST_DATABASE_URL` set (Docker Compose
-Postgres 17 + pgvector 0.8.7). Without a database the 8 integration tests skip. See
+a paid API. Web UI: **19 tests** (citation rendering, API client errors and 401
+handling, persona sign-in and switching, upload policy). Last local backend run: **160 passed** with `TEST_DATABASE_URL` set (Docker Compose
+Postgres 17 + pgvector 0.8.7). Without a database the 9 integration tests skip. See
 [docs/PROGRESS.md](docs/PROGRESS.md).
 
 ## Evaluation approach
@@ -256,7 +256,7 @@ and the exact commands are in [docs/EVALUATION.md](docs/EVALUATION.md).
 - [API reference](docs/API.md)
 - [Evaluation](docs/EVALUATION.md)
 - [Custom pipeline vs LangChain](docs/FRAMEWORK_COMPARISON.md)
-- [Deployment (Compose, AWS reference)](docs/DEPLOYMENT.md)
+- [Deployment (Compose, public demo on Render + Neon, AWS reference)](docs/DEPLOYMENT.md)
 - [Learning notes: AI engineering concepts in this codebase](docs/LEARNING_NOTES.md)
 - [Progress, known limitations, technical debt](docs/PROGRESS.md)
 

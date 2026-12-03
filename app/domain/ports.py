@@ -112,6 +112,12 @@ class DocumentRepository(Protocol):
 
     async def delete(self, document_id: UUID) -> None: ...
 
+    async def list_created_before(
+        self, cutoff: datetime, *, exclude_owner_ids: Sequence[str], limit: int
+    ) -> list[Document]:
+        """Documents of every tenant created before ``cutoff`` (retention sweeps)."""
+        ...
+
     async def claim_next(self, *, max_attempts: int, lease_seconds: int) -> Document | None:
         """Atomically claim one runnable ingestion job (SKIP LOCKED semantics)."""
         ...

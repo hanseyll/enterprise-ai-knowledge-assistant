@@ -87,7 +87,8 @@ class TestDemoSignIn:
         me = (
             await demo_client.get("/v1/me", headers=await _persona_headers(demo_client, "carol"))
         ).json()
-        assert me["user_id"] == "carol" and me["groups"] == ["sales"]
+        # Each sign-in is its own identity carrying the persona's fixed claims.
+        assert me["user_id"].startswith("carol-") and me["groups"] == ["sales"]
         assert me["roles"] == ["viewer"] and me["can_upload"] is False
 
     async def test_cannot_request_arbitrary_claims(self, demo_client: httpx.AsyncClient) -> None:

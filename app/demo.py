@@ -14,7 +14,7 @@ import structlog
 
 from app.container import Container
 from app.core.config import IngestionMode
-from app.domain.entities import Principal, Role, Visibility
+from app.domain.entities import DocumentStatus, Principal, Role, Visibility
 from app.domain.errors import DomainError, DuplicateDocumentError
 
 log = structlog.get_logger(__name__)
@@ -83,8 +83,8 @@ def title_from_filename(stem: str) -> str:
 async def seed_sample_corpus(container: Container) -> int:
     """Upload every sample document into the demo tenant once. Returns how many were new.
 
-    Idempotent: documents already present (same SHA-256 in the tenant) are skipped, and in
-    inline mode any that never finished ingesting are retried.
+    Idempotent: documents already present (same SHA-256 in the tenant) are skipped; ones
+    that failed are queued again, and in inline mode unfinished ones are processed now.
     """
     settings = container.settings
     corpus = settings.demo_corpus_dir
@@ -113,6 +113,15 @@ async def seed_sample_corpus(container: Container) -> int:
             created += 1
         except DuplicateDocumentError as exc:
             document_id = UUID(exc.existing_id)
+            existing = await container.documents.get(owner, document_id)
+            if existing.status is not DocumentStatus.READY:
+                # Hosts with an ephemeral disk lose stored files on restart; the corpus
+                # still has them, so put the bytes back before ingesting again.
+                await container.storage.save(existing.storage_key, path.read_bytes())
+            if existing.status is DocumentStatus.FAILED:
+                # e.g. the first start ran before the OpenAI key or credit was in place
+                await container.documents.reprocess(owner, document_id)
+                log.info("demo.seed_requeued", filename=path.name, error=existing.error)
         except DomainError as exc:
             log.warning("demo.seed_document_failed", filename=path.name, error=str(exc))
             continue

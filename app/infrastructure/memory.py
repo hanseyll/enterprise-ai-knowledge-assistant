@@ -97,6 +97,19 @@ class MemoryDocumentRepository:
         self._s.documents.pop(document_id, None)
         self._s.chunks.pop(document_id, None)
 
+    async def list_created_before(
+        self, cutoff: datetime, *, exclude_owner_ids: Sequence[str], limit: int
+    ) -> list[Document]:
+        docs = sorted(
+            (
+                d
+                for d in self._s.documents.values()
+                if d.created_at < cutoff and d.owner_id not in exclude_owner_ids
+            ),
+            key=lambda d: d.created_at,
+        )
+        return [copy.deepcopy(d) for d in docs[:limit]]
+
     def _runnable(self, doc: Document, max_attempts: int) -> bool:
         now = utcnow()
         if doc.attempts >= max_attempts:

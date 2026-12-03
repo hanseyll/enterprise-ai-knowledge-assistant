@@ -1,3 +1,5 @@
+import type { ServiceInfo } from "../api/types";
+
 export function formatBytes(bytes: number): string {
   if (bytes < 1024) return `${bytes} B`;
   if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
@@ -35,4 +37,12 @@ export function initials(name: string): string {
     .join("")
     .slice(0, 2)
     .toUpperCase();
+}
+
+/** One sentence on what happens to a visitor's upload on this deployment. */
+export function uploadPolicy(info: ServiceInfo): string {
+  const parts = ["Other visitors, including ones using the same persona, cannot see or query your files."];
+  if (info.upload_retention_hours) parts.push(`They are deleted after ${info.upload_retention_hours} hours.`);
+  if (info.uploads_per_day) parts.push(`Limit: ${info.uploads_per_day} uploads per day.`);
+  return parts.join(" ");
 }

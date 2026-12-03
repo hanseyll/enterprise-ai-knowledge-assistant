@@ -14,11 +14,26 @@ import signal
 
 import structlog
 
-from app.container import build_container
+from app.container import Container, build_container
 from app.core.config import get_settings
 from app.core.logging import configure_logging
 
 log = structlog.get_logger(__name__)
+
+
+async def poll_queue(container: Container, stop: asyncio.Event) -> None:
+    """Process runnable jobs until ``stop`` is set: new uploads, due retries and jobs whose
+    lease expired. Used by the worker process and, in inline mode, inside the API."""
+    interval = container.settings.worker_poll_interval_seconds
+    while not stop.is_set():
+        try:
+            outcome = await container.ingestion.process_next()
+        except Exception:
+            log.exception("worker.loop_error")
+            outcome = None
+        if outcome is None:  # queue empty (or transient DB error): back off
+            with contextlib.suppress(TimeoutError):
+                await asyncio.wait_for(stop.wait(), timeout=interval)
 
 
 async def run(stop: asyncio.Event) -> None:
@@ -26,17 +41,7 @@ async def run(stop: asyncio.Event) -> None:
     container = build_container(settings)
     log.info("worker.started", embedding_model=container.embedder.model)
     try:
-        while not stop.is_set():
-            try:
-                outcome = await container.ingestion.process_next()
-            except Exception:
-                log.exception("worker.loop_error")
-                outcome = None
-            if outcome is None:  # queue empty (or transient DB error): back off
-                with contextlib.suppress(TimeoutError):
-                    await asyncio.wait_for(
-                        stop.wait(), timeout=settings.worker_poll_interval_seconds
-                    )
+        await poll_queue(container, stop)
     finally:
         await container.aclose()
         log.info("worker.stopped")
