@@ -66,6 +66,12 @@ mypy (strict)     -> Success: no issues found in 58 source files
 
 ## Bugs found and fixed through verification
 
+- **First Render deploy exited with status 127**: `render.yaml` used
+  `dockerCommand: sh -c "alembic upgrade head && exec uvicorn …"`, but Render does not
+  parse shell quotes there, so `sh` looked for a program named after the whole string.
+  The local rehearsal had passed the command through `docker run`, which hides this. The
+  command now lives in `scripts/start-web.sh` (copied into the image) and Render runs
+  `sh ./start-web.sh`.
 - **Inline mode never retried transient failures** (found in the Render rehearsal): a
   provider error scheduled a retry, but only the separate worker process polls the queue,
   so with `INGESTION_MODE=inline` documents stayed `pending` forever. The API now runs the

@@ -34,6 +34,7 @@ WORKDIR /app
 COPY --chown=app:app alembic.ini ./
 COPY --chown=app:app alembic ./alembic
 COPY --chown=app:app app ./app
+COPY --chown=app:app --chmod=755 scripts/start-web.sh ./start-web.sh
 # Served by FastAPI at / (FRONTEND_DIST defaults to ./frontend/dist).
 COPY --from=ui --chown=app:app /ui/dist ./frontend/dist
 # Sample corpus for DEMO_SEED_CORPUS=true (read-only; uploads go to /data/uploads).

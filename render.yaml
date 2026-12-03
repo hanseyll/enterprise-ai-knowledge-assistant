@@ -9,10 +9,9 @@ services:
     plan: free
     region: virginia  # keep it next to the Neon region (aws-us-east-1)
     dockerfilePath: ./Dockerfile
-    # Migrations are idempotent, so running them on every start is safe; then the API.
-    dockerCommand: >-
-      sh -c "alembic upgrade head &&
-      exec uvicorn app.main:app --host 0.0.0.0 --port 8000 --proxy-headers --no-server-header"
+    # Migrate, then serve (scripts/start-web.sh). Render does not run dockerCommand through
+    # a shell, so it must be a plain command without quotes or &&.
+    dockerCommand: sh ./start-web.sh
     healthCheckPath: /health/live
     autoDeploy: true
     envVars:
