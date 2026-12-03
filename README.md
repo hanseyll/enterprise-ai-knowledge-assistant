@@ -3,6 +3,10 @@
 **Retrieval-Augmented Generation over an organization's documents, with document-level access
 control and answers whose citations are checked on the server.**
 
+**Live demo:** https://knowledge-assistant-szop.onrender.com. Sign in as a persona and ask
+"How much does the Business plan cost?" as Carol (sales), then as Bob (finance). Free tier:
+the first request after 15 idle minutes takes about a minute while the service wakes up.
+
 Upload PDFs, Word documents and text files; ask questions in natural language; get answers
 grounded in the documents you're allowed to read, with every claim linked to the exact
 document, section and page it came from. When the documents don't contain the answer, the

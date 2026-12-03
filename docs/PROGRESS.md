@@ -17,7 +17,7 @@ Last updated: 2026-12-02. Verified status only: anything not executed is marked 
 | 9. Framework comparison | Done | LangChain LCEL pipeline over the same retriever; comparison doc |
 | 10. Portfolio | Done | README, architecture diagrams, 9 ADRs, API docs, learning notes, screenshots, CI workflow. **Not pushed to GitHub** |
 
-| 12. Public deployment config | Done (not deployed) | Protections for public uploads (per-visitor identities, forced-private uploads, 24 h retention, daily quotas, per-IP demo sign-in limit), Neon URL handling, `render.yaml`, Render + Neon guide. Rehearsed locally in production mode; real OpenAI calls blocked by the account's credit (see below) |
+| 12. Public deployment | Done, live | Protections for public uploads (per-visitor identities, forced-private uploads, 24 h retention, daily quotas, per-IP demo sign-in limit), Neon URL handling, `render.yaml`, Render + Neon guide. Deployed to Render (free) + Neon (AWS us-east-1) at https://knowledge-assistant-szop.onrender.com with OpenAI models |
 | 11. Web UI | Done (local) | React + TypeScript + Vite UI served by FastAPI; demo sign-in with server-defined personas, sample-corpus seed, uploads switch (ADR 0010). Verified in a browser; 17 Vitest tests; CI job; the Docker image builds and serves the UI. **Not deployed yet** |
 
 ## Test results (last run in the development environment)
@@ -59,6 +59,13 @@ mypy (strict)     -> Success: no issues found in 58 source files
   **Not verified:** any answer from OpenAI. The key in `.env` authenticates, but the
   account returns `429 insufficient_quota` (no credit). Locally, Docker traffic to OpenAI
   also had to trust the Kaspersky HTTPS-scanning root (a property of this PC, not the app).
+- Live deployment (Render free + Neon, 2026-12-02): `/health/ready` reports the database,
+  the 10 sample documents reach `ready` with `text-embedding-3-small`, and with
+  `gpt-4.1-mini` the same question gives Carol (sales) "199 USD per user per month" cited
+  from *Product Pricing 2026* (1,125 tokens, ~$0.0005, 1.3 s) while Bob (finance) gets an
+  abstention with no sources. The first deploy failed on the start command (see bugs).
+  Documents that exhausted their retries while the account had no credit recovered after
+  credit was added and the service was restarted, as designed.
 - End-to-end run over HTTP (uvicorn, in-memory backend, offline providers) with
   `scripts/demo.py`: 10 documents ingested, cited answers, abstention on an unanswerable
   question, ACL check passed (restricted pricing doc hidden from a viewer without the
@@ -109,12 +116,9 @@ mypy (strict)     -> Success: no issues found in 58 source files
 
 ## Remaining tasks (need resources not available in the build environment)
 
-1. Add credit to the OpenAI account (the configured key returns `insufficient_quota`),
-   then run the evaluation with OpenAI models and Ragas (`--ragas`) and publish the
-   numbers next to the offline baseline; recalibrate `SIMILARITY_THRESHOLD` for
+1. Run the evaluation with OpenAI models and Ragas (`--ragas`) and publish the numbers
+   next to the offline baseline; recalibrate `SIMILARITY_THRESHOLD` for
    `text-embedding-3-small`.
-2. Deploy: create the Neon project and the Render Blueprint (docs/DEPLOYMENT.md), set the
-   OpenAI project budget, and check the live URL.
 
 ## Technical debt
 
