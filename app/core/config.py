@@ -38,6 +38,11 @@ class SearchMode(StrEnum):
     HYBRID = "hybrid"
 
 
+class DatabaseBackend(StrEnum):
+    POSTGRES = "postgres"
+    MEMORY = "memory"  # single-process, non-durable: demos and offline evaluation only
+
+
 class IngestionMode(StrEnum):
     WORKER = "worker"  # separate worker process claims jobs from Postgres
     INLINE = "inline"  # API process handles the job after responding (local dev)
@@ -54,7 +59,8 @@ class Settings(BaseSettings):
     cors_origins: list[str] = Field(default_factory=list)
 
     # --- infrastructure ---
-    database_url: str = "postgresql+asyncpg://rag:rag@localhost:5432/rag"
+    database_backend: DatabaseBackend = DatabaseBackend.POSTGRES
+    database_url: str = "postgresql+asyncpg://rag:rag@localhost:5433/rag"
     db_pool_size: int = 10
     db_statement_timeout_ms: int = 15_000
     redis_url: str | None = None
@@ -133,6 +139,8 @@ class Settings(BaseSettings):
                 raise ValueError(
                     "JWT_SECRET must be set to a strong value (>=32 chars) in production"
                 )
+            if self.database_backend is DatabaseBackend.MEMORY:
+                raise ValueError("DATABASE_BACKEND=memory is not allowed in production")
             if self.chat_provider is ChatProviderName.EXTRACTIVE:
                 raise ValueError(
                     "The extractive offline chat provider is not allowed in production"

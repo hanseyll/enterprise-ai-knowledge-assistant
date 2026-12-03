@@ -14,7 +14,7 @@ from app.application.pricing import CostCalculator
 from app.application.processing.chunker import Chunker
 from app.application.rag import RagService
 from app.application.retrieval import RetrievalService
-from app.core.config import ChatProviderName, EmbeddingProviderName, Settings
+from app.core.config import ChatProviderName, DatabaseBackend, EmbeddingProviderName, Settings
 from app.domain.ports import (
     Cache,
     ChatModel,
@@ -77,6 +77,11 @@ def build_container(
     factory: UnitOfWorkFactory
     if uow_factory is not None:
         factory = uow_factory
+    elif settings.database_backend is DatabaseBackend.MEMORY:
+        from app.infrastructure.memory import MemoryStorage, MemoryUnitOfWorkFactory
+
+        factory = MemoryUnitOfWorkFactory()
+        storage = storage or MemoryStorage()
     else:
         from app.infrastructure.database.repositories import SqlUnitOfWork
         from app.infrastructure.database.session import create_engine, create_session_factory
