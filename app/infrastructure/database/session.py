@@ -1,11 +1,13 @@
-"""Async engine / session factory with pgvector type registration."""
+"""Async engine / session factory.
+
+Vector values are encoded by pgvector's SQLAlchemy ``Vector`` column type (text format,
+``'[0.1,0.2,...]'``). Do not also call ``pgvector.asyncpg.register_vector`` on the
+connection: that installs a binary codec which rejects the already-encoded text, so every
+insert or similarity query would fail with "expected list or ndarray".
+"""
 
 from __future__ import annotations
 
-from typing import Any
-
-from pgvector.asyncpg import register_vector
-from sqlalchemy import event
 from sqlalchemy.ext.asyncio import (
     AsyncEngine,
     AsyncSession,
@@ -30,10 +32,6 @@ def create_engine(settings: Settings) -> AsyncEngine:
             "timeout": 10,
         },
     )
-
-    @event.listens_for(engine.sync_engine, "connect")
-    def _register_vector(dbapi_connection: Any, _record: Any) -> None:
-        dbapi_connection.run_async(register_vector)
 
     return engine
 
