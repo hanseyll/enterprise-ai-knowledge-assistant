@@ -13,3 +13,4 @@ Format: context, decision, consequences (Michael Nygard). Status values: Accepte
 | [0007](0007-offline-providers.md) | Deterministic offline providers for tests, CI and keyless demos | Accepted |
 | [0008](0008-caching-strategy.md) | Cache query embeddings only; no answer cache | Accepted |
 | [0009](0009-langchain-scope.md) | LangChain for orchestration only, behind our retrieval and security boundary | Accepted |
+| [0010](0010-web-ui-and-demo-personas.md) | Web UI served by the API; demo sign-in with server-defined personas | Accepted |

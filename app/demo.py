@@ -68,8 +68,16 @@ RESTRICTED_SEED_DOCUMENTS: dict[str, tuple[str, ...]] = {
 }
 
 
+_ACRONYMS = {"it": "IT", "faq": "FAQ", "hr": "HR"}
+
+
 def get_persona(persona_id: str) -> Persona | None:
     return _BY_ID.get(persona_id)
+
+
+def title_from_filename(stem: str) -> str:
+    """``it_support_faq`` -> ``IT Support FAQ``."""
+    return " ".join(_ACRONYMS.get(w, w.capitalize()) for w in stem.split("_") if w)
 
 
 async def seed_sample_corpus(container: Container) -> int:
@@ -96,7 +104,7 @@ async def seed_sample_corpus(container: Container) -> int:
                 owner,
                 filename=path.name,
                 data=path.read_bytes(),
-                title=path.stem.replace("_", " ").title(),
+                title=title_from_filename(path.stem),
                 visibility=Visibility.RESTRICTED if groups else Visibility.TENANT,
                 allowed_groups=groups,
                 tags=(SEED_TAG,),

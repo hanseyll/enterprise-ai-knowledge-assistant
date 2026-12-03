@@ -11,7 +11,7 @@ import httpx
 import pytest
 
 from app.container import Container, build_container
-from app.demo import PERSONAS, seed_sample_corpus
+from app.demo import PERSONAS, seed_sample_corpus, title_from_filename
 from app.main import create_app
 from tests.conftest import TokenFactory, make_settings
 from tests.fakes import MemoryStorage, MemoryUnitOfWorkFactory
@@ -186,3 +186,8 @@ class TestSpaServing:
     async def test_without_a_build_there_is_no_ui(self, tmp_path: Path) -> None:
         async for c in _client(_container(frontend_dist=tmp_path / "missing")):
             assert (await c.get("/")).status_code == 404
+
+
+def test_seed_titles_keep_acronyms() -> None:
+    assert title_from_filename("it_support_faq") == "IT Support FAQ"
+    assert title_from_filename("product_pricing_2026") == "Product Pricing 2026"

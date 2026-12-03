@@ -42,6 +42,7 @@ assistant has to:
 | Cost | Token usage from provider responses, configurable price table, cost per request in every response, `/v1/usage` per user/tenant from a query audit log |
 | Evaluation | Labelled dataset, Precision/Recall/MRR/nDCG@k per search mode, abstention and citation precision, latency and tokens, Ragas faithfulness/relevancy, CI quality gate |
 | Framework comparison | Same flow in LangChain LCEL over the same ACL-enforcing retriever |
+| Web UI | React + TypeScript: chat with clickable citations, persona switcher to see ACL in action, document upload with live status, search-strategy comparison, usage and cost |
 
 ## Architecture
 
@@ -79,6 +80,8 @@ app/
   api/               routes, schemas, deps (auth, rate limit), middleware (tracing, errors)
   evaluation/        metrics + runner
   workers/           ingestion worker
+  demo.py            demo personas + sample-corpus seed
+frontend/            React + TypeScript + Vite web UI (served by the API in production)
 alembic/             migrations
 tests/               unit/, api/, integration/ (pgvector), evaluation/ (quality gate)
 evaluation/          datasets/ + committed results/
@@ -87,7 +90,7 @@ docs/                architecture/, adr/, API, EVALUATION, LEARNING_NOTES, PROGR
 
 ## Tech stack
 
-Python 3.12+, FastAPI, Pydantic v2, SQLAlchemy 2 (async) + asyncpg, Alembic, PostgreSQL 17 +
+Python 3.12+, FastAPI, Pydantic v2, React 19 + TypeScript + Vite (web UI), SQLAlchemy 2 (async) + asyncpg, Alembic, PostgreSQL 17 +
 pgvector 0.8, Redis, OpenAI API (embeddings + chat, structured outputs), tiktoken, pypdf,
 python-docx, structlog, Prometheus client, PyJWT, LangChain (comparison), Ragas (evaluation),
 pytest + HTTPX, Ruff, mypy (strict), Docker, Docker Compose, GitHub Actions.
@@ -100,12 +103,14 @@ pytest + HTTPX, Ruff, mypy (strict), Docker, Docker Compose, GitHub Actions.
 python -m venv .venv; .venv\Scripts\Activate.ps1
 pip install -e ".[dev]"
 Copy-Item .env.example .env
-# in .env set:  DATABASE_BACKEND=memory  and  SIMILARITY_THRESHOLD=0.0
+# in .env set:  DATABASE_BACKEND=memory  SIMILARITY_THRESHOLD=0.0
+#               DEMO_AUTH_ENABLED=true  DEMO_SEED_CORPUS=true
+cd frontend; npm ci; npm run build; cd ..   # optional: the web UI (Node 20+)
 uvicorn app.main:app --port 8000
-python scripts/demo.py           # in a second terminal
 ```
 
-Open http://localhost:8000/docs. The offline providers are deterministic stand-ins (a lexical
+Open http://localhost:8000 for the web UI (pick a persona) or http://localhost:8000/docs
+for the API. `python scripts/demo.py` runs the same scenario from the command line. The offline providers are deterministic stand-ins (a lexical
 hashing embedder and an *extractive* generator that is not an LLM), good for exploring the
 API and running tests, not for judging answer quality.
 
@@ -128,6 +133,28 @@ python scripts/create_token.py --user bob --tenant acme --roles viewer --groups 
 > Real environment variables override `.env`. If your machine already defines
 > `DATABASE_URL` or `JWT_SECRET` for another project, they will be used; unset them or
 > override them for this shell.
+
+## Web UI
+
+![Same question, two personas](docs/screenshots/ui-acl-same-question.jpg)
+
+The same question asked by Carol (sales) and then by Bob (finance): Carol gets the price
+with a citation; for Bob the restricted price list never reaches the model, so the
+assistant abstains. Other screens: documents (upload with live ingestion status, access
+badges, chunk inspector), a search lab comparing semantic / keyword / hybrid results side
+by side, and usage and cost per day.
+
+Development with hot reload (API on :8000, UI on :5173 proxying `/v1` to the API):
+
+```powershell
+uvicorn app.main:app --port 8000 --reload
+cd frontend; npm run dev
+```
+
+In production FastAPI serves `frontend/dist` itself: one container, one URL, no CORS
+([ADR 0010](docs/adr/0010-web-ui-and-demo-personas.md)). Demo sign-in
+(`DEMO_AUTH_ENABLED`) issues short-lived tokens for three fixed personas. It is meant for
+a public demo; real tenants use an identity provider.
 
 ## Example use cases
 
@@ -182,7 +209,7 @@ $env:TEST_DATABASE_URL="postgresql+asyncpg://rag:rag@localhost:5433/rag_test"; p
 ```
 
 The test suite uses deterministic adapters and a mocked OpenAI HTTP transport. No test calls
-a paid API. Last local run: **128 passed** with `TEST_DATABASE_URL` set (Docker Compose
+a paid API. Last local run: **140 passed** with `TEST_DATABASE_URL` set (Docker Compose
 Postgres 17 + pgvector 0.8.7). Without a database the 8 integration tests skip. See
 [docs/PROGRESS.md](docs/PROGRESS.md).
 
@@ -210,9 +237,9 @@ and the exact commands are in [docs/EVALUATION.md](docs/EVALUATION.md).
 
 ## Screenshots
 
-| Swagger UI | Grounded answer with citation, usage and request id |
+| Citation opens the source chunk | Swagger UI |
 |---|---|
-| ![Swagger](docs/screenshots/swagger-overview.jpg) | ![Query](docs/screenshots/query-response.jpg) |
+| ![Citation](docs/screenshots/ui-citation-drawer.jpg) | ![Swagger](docs/screenshots/swagger-overview.jpg) |
 
 (Captured from a local run with the offline providers.)
 

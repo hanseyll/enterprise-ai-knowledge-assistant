@@ -18,3 +18,7 @@ evaluation/results/*.tmp.json
 .idea/
 .vscode/
 .DS_Store
+
+# web UI
+frontend/node_modules/
+frontend/*.tsbuildinfo

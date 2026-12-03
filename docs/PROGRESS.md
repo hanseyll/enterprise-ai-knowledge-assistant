@@ -15,14 +15,17 @@ Last updated: 2026-12-02. Verified status only: anything not executed is marked 
 | 7. Evaluation | Done (offline) | Dataset (32 q), retrieval + answer metrics, reports, CI gate; offline runs on the in-memory backend and on PostgreSQL + pgvector. **Ragas run with real models not executed** (no API key) |
 | 8. Production | Done | JWT auth, roles, document ACL, rate limiting, request tracing, structured logs with redaction, Prometheus metrics, health checks, cost tracking + usage API |
 | 9. Framework comparison | Done | LangChain LCEL pipeline over the same retriever; comparison doc |
-| 10. Portfolio | Done locally | README, architecture diagrams, 9 ADRs, API docs, learning notes, screenshots, CI workflow. **Not pushed to GitHub** |
+| 10. Portfolio | Done | README, architecture diagrams, 9 ADRs, API docs, learning notes, screenshots, CI workflow. **Not pushed to GitHub** |
+
+| 11. Web UI | Done (local) | React + TypeScript + Vite UI served by FastAPI; demo sign-in with server-defined personas, sample-corpus seed, uploads switch (ADR 0010). Verified in a browser; **not deployed yet**; no frontend unit tests or CI job yet |
 
 ## Test results (last run in the development environment)
 
 Environment: Windows 11, Python 3.14.0, Docker Desktop 4.49 (engine 28.5.1), no OpenAI key.
 
 ```
-pytest            -> 128 passed (with TEST_DATABASE_URL; 120 passed, 8 skipped without)
+pytest            -> 140 passed (with TEST_DATABASE_URL; 132 passed, 8 skipped without)
+frontend          -> npm run build (tsc strict type-check + Vite build) passes
 ruff check .      -> All checks passed
 ruff format       -> all files formatted
 mypy (strict)     -> Success: no issues found in 54 source files
@@ -38,6 +41,12 @@ mypy (strict)     -> Success: no issues found in 54 source files
   healthy (`/health/ready`: database ok, redis ok), worker polling. `scripts/demo.py`
   against it: 10 documents ingested **through the worker queue**, cited answers, abstention,
   ACL check passed both ways, usage logged.
+- Web UI checked by hand in a browser (desktop 1280x800, mobile 375x812, light and dark),
+  served by FastAPI from `frontend/dist`. Carol (sales) gets the price with a citation and
+  Bob (finance) gets "insufficient evidence" for the same question. A citation opens its
+  document with the cited chunk highlighted; Bob opening Carol's citation gets a clear
+  "not available" message (the API returns 404). Alice uploaded a file via drag and drop
+  and it reached Ready. Usage logged the query. The Vite dev proxy works.
 - End-to-end run over HTTP (uvicorn, in-memory backend, offline providers) with
   `scripts/demo.py`: 10 documents ingested, cited answers, abstention on an unanswerable
   question, ACL check passed (restricted pricing doc hidden from a viewer without the
@@ -72,7 +81,9 @@ mypy (strict)     -> Success: no issues found in 54 source files
 1. Run the evaluation with OpenAI models and Ragas (`--ragas`) and publish the numbers
    next to the offline baseline; recalibrate `SIMILARITY_THRESHOLD` for
    `text-embedding-3-small`.
-2. Create the GitHub repository and push (GitHub CLI not installed; no remote configured).
+2. Frontend tests (Vitest + Testing Library) and a frontend job in CI.
+3. Dockerfile stage that builds `frontend/dist` into the image; deployment (Neon Postgres +
+   Render/Railway/Fly) with demo settings, an OpenAI spend cap and uploads policy.
 
 ## Technical debt
 
