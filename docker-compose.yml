@@ -4,12 +4,17 @@
 name: knowledge-assistant
 
 x-app: &app
-  build: .
+  # Built once (by `migrate`) and reused by api/worker: three services building the same
+  # tag in parallel race on the image export ("image ... already exists").
   image: enterprise-ai-knowledge-assistant:local
+  pull_policy: never
   env_file:
     - path: .env
       required: false
-  environment:
+  # In-network settings always win over .env (which may target a local, non-Docker run,
+  # e.g. DATABASE_BACKEND=memory): every container must share the same Postgres.
+  environment: &app-env
+    DATABASE_BACKEND: postgres
     DATABASE_URL: postgresql+asyncpg://rag:rag@postgres:5432/rag
     REDIS_URL: redis://redis:6379/0
     STORAGE_DIR: /data/uploads
@@ -48,15 +53,14 @@ services:
 
   migrate:
     <<: *app
+    build: .
     command: ["alembic", "upgrade", "head"]
     restart: "no"
 
   api:
     <<: *app
     environment:
-      DATABASE_URL: postgresql+asyncpg://rag:rag@postgres:5432/rag
-      REDIS_URL: redis://redis:6379/0
-      STORAGE_DIR: /data/uploads
+      <<: *app-env
       INGESTION_MODE: worker
     ports: ["8000:8000"]
     depends_on:
@@ -67,9 +71,8 @@ services:
     <<: *app
     command: ["python", "-m", "app.workers.ingestion_worker"]
     environment:
-      DATABASE_URL: postgresql+asyncpg://rag:rag@postgres:5432/rag
-      REDIS_URL: redis://redis:6379/0
-      STORAGE_DIR: /data/uploads
+      <<: *app-env
+      INGESTION_MODE: worker
     depends_on:
       migrate: { condition: service_completed_successfully }
     healthcheck:
